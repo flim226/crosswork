@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="{{CSP}}">
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="generator" content="{{BUILD_INFO}}">
+  <title>Plan Viewer</title>
+  <style>{{STYLE}}</style>
+</head>
+<body>
+
+  <h1>🗺️ Plan Viewer</h1>
+  <p class="subtitle">Open a Crosswork Planning / WAE plan file (<code>.pln</code> or <code>.txt</code>) to browse nodes, circuits, interfaces, SR policies, demands and every raw plan table. Everything is parsed locally in your browser; nothing is uploaded.</p>
+
+  <button type="button" class="dropzone" id="dropzone" data-action="open-file">
+    <span class="icon" aria-hidden="true">📂</span>
+    <span><strong id="dropzoneTitle">Drop a .pln or .txt file here</strong> <span id="dropzoneHint">or click to browse</span></span>
+    <span class="note">Supports zipped CP 8.x plans (<code>network.db</code> inside) and raw SQLite plan files</span>
+  </button>
+  <input type="file" id="fileInput" class="hidden" accept=".pln,.txt,.db,.sqlite,.sqlite3" aria-label="Plan file">
+
+  <div id="status" role="status" aria-live="polite"></div>
+
+  <main id="app" class="hidden">
+    <div class="toolbar">
+      <div class="file-meta" id="fileMeta"></div>
+      <div class="filter-group">
+        <label id="trafficLevelWrap" class="hidden">Traffic level
+          <select id="trafficLevel" data-action="traffic-level"></select>
+        </label>
+        <label><input type="checkbox" id="showInternal" data-action="show-internal"> Show internal IDs</label>
+        <input type="search" id="filterText" placeholder="Filter rows (node, IP, SID, color...)" aria-label="Filter rows" data-action="filter">
+        <button type="button" class="secondary" data-action="close">Close</button>
+      </div>
+    </div>
+    <nav class="tabs" id="tabs" aria-label="Views"></nav>
+    <div id="view"></div>
+  </main>
+
+  <script type="application/octet-stream" id="sqljs-wasm">{{SQLJS_WASM_BASE64}}</script>
+  <script>{{SQLJS}}</script>
+  <script>{{D3}}</script>
+  <script type="application/octet-stream" id="maplibre-worker">{{MAPLIBRE_WORKER_BASE64}}</script>
+  <script type="module">{{MAPLIBRE}}</script>
+  <script>{{APP}}</script>
+</body>
+</html>

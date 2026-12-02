@@ -1,0 +1,24 @@
+# Crosswork Planning LSP Simulation Results
+
+Plan: `flexalgo-bb-topo-lsps.txt`  
+Simulation: baseline, no failures; MCP `get_lsp_path`, path option 1  
+All 12 LSPs are active and reported as routed.
+
+`Simulated route` is the ordered FlexAlgo path reconstructed from the MCP-returned `interface_set` and the plan's circuit adjacency. `MCP interface_set` is the raw set of interfaces returned by `get_lsp_path`; it is unordered. `MCP resolved_ordered_path` is also returned by the tool, but is the generic IGP expansion and is not the FlexAlgo-constrained path.
+
+| LSP | Type | Color | Simulated route | MCP `interface_set` (unordered; each share 1.0) | MCP `resolved_ordered_path` (generic IGP) | MCP `segment_list_hops` |
+|---|---|---:|---|---|---|---|
+| `srte_c_128_ep_1.1.1.108` | SRv4 | 128 | R1 → R2 → R4 → R6 → R8 | `R1:TenGigE0/0/0/0`, `R2:TenGigE0/0/0/0`, `R4:TenGigE0/0/0/1`, `R6:TenGigE0/0/0/2` | R1:TenGigE0/0/0/0 → R2:TenGigE0/0/0/0 → R4:TenGigE0/0/0/1 → R6:TenGigE0/0/0/2 | node R8, SID 128108, step 1 |
+| `srte_c_128_ep_2001:0:108::1` | SRv6 | 128 | R1 → R2 → R4 → R6 → R8 | `R1:TenGigE0/0/0/0`, `R2:TenGigE0/0/0/0`, `R4:TenGigE0/0/0/1`, `R6:TenGigE0/0/0/2` | R1:TenGigE0/0/0/0 → R2:TenGigE0/0/0/0 → R4:TenGigE0/0/0/1 → R6:TenGigE0/0/0/2 | node R8, step 1 |
+| `srte_c_129_ep_1.1.1.108` | SRv4 | 129 | R1 → R3 → R5 → R7 → R8 | `R1:TenGigE0/0/0/1`, `R3:TenGigE0/0/0/0`, `R5:TenGigE0/0/0/1`, `R7:TenGigE0/0/0/2` | R1:TenGigE0/0/0/0 → R2:TenGigE0/0/0/0 → R4:TenGigE0/0/0/1 → R6:TenGigE0/0/0/2 | node R8, SID 129108, step 1 |
+| `srte_c_129_ep_2001:0:108::1` | SRv6 | 129 | R1 → R3 → R5 → R7 → R8 | `R1:TenGigE0/0/0/1`, `R3:TenGigE0/0/0/0`, `R5:TenGigE0/0/0/1`, `R7:TenGigE0/0/0/2` | R1:TenGigE0/0/0/0 → R2:TenGigE0/0/0/0 → R4:TenGigE0/0/0/1 → R6:TenGigE0/0/0/2 | node R8, step 1 |
+| `srte_c_130_ep_1.1.1.108` | SRv4 | 130 | R1 → R2 → R3 → R5 → R7 → R6 → R8 | `R1:TenGigE0/0/0/0`, `R2:TenGigE0/0/0/1`, `R3:TenGigE0/0/0/0`, `R5:TenGigE0/0/0/1`, `R6:TenGigE0/0/0/2`, `R7:TenGigE0/0/0/1` | R1:TenGigE0/0/0/0 → R2:TenGigE0/0/0/0 → R4:TenGigE0/0/0/1 → R6:TenGigE0/0/0/2 | node R8, SID 130108, step 1 |
+| `srte_c_130_ep_2001:0:108::1` | SRv6 | 130 | R1 → R2 → R3 → R5 → R7 → R6 → R8 | `R1:TenGigE0/0/0/0`, `R2:TenGigE0/0/0/1`, `R3:TenGigE0/0/0/0`, `R5:TenGigE0/0/0/1`, `R6:TenGigE0/0/0/2`, `R7:TenGigE0/0/0/1` | R1:TenGigE0/0/0/0 → R2:TenGigE0/0/0/0 → R4:TenGigE0/0/0/1 → R6:TenGigE0/0/0/2 | node R8, step 1 |
+| `srte_c_131_ep_1.1.1.108` | SRv4 | 131 | R1 → R2 → R3 → R5 → R4 → R6 → R8 | `R1:TenGigE0/0/0/0`, `R2:TenGigE0/0/0/1`, `R3:TenGigE0/0/0/0`, `R4:TenGigE0/0/0/1`, `R5:TenGigE0/0/0/2`, `R6:TenGigE0/0/0/2` | R1:TenGigE0/0/0/0 → R2:TenGigE0/0/0/0 → R4:TenGigE0/0/0/1 → R6:TenGigE0/0/0/2 | node R8, SID 131108, step 1 |
+| `srte_c_131_ep_2001:0:108::1` | SRv6 | 131 | R1 → R2 → R3 → R5 → R4 → R6 → R8 | `R1:TenGigE0/0/0/0`, `R2:TenGigE0/0/0/1`, `R3:TenGigE0/0/0/0`, `R4:TenGigE0/0/0/1`, `R5:TenGigE0/0/0/2`, `R6:TenGigE0/0/0/2` | R1:TenGigE0/0/0/0 → R2:TenGigE0/0/0/0 → R4:TenGigE0/0/0/1 → R6:TenGigE0/0/0/2 | node R8, step 1 |
+| `srte_c_132_ep_1.1.1.108` | SRv4 | 132 | R1 → R2 → R4 → R5 → R7 → R6 → R8 | `R1:TenGigE0/0/0/0`, `R2:TenGigE0/0/0/0`, `R4:TenGigE0/0/0/2`, `R5:TenGigE0/0/0/1`, `R6:TenGigE0/0/0/2`, `R7:TenGigE0/0/0/1` | R1:TenGigE0/0/0/0 → R2:TenGigE0/0/0/0 → R4:TenGigE0/0/0/1 → R6:TenGigE0/0/0/2 | node R8, SID 132108, step 1 |
+| `srte_c_132_ep_2001:0:108::1` | SRv6 | 132 | R1 → R2 → R4 → R5 → R7 → R6 → R8 | `R1:TenGigE0/0/0/0`, `R2:TenGigE0/0/0/0`, `R4:TenGigE0/0/0/2`, `R5:TenGigE0/0/0/1`, `R6:TenGigE0/0/0/2`, `R7:TenGigE0/0/0/1` | R1:TenGigE0/0/0/0 → R2:TenGigE0/0/0/0 → R4:TenGigE0/0/0/1 → R6:TenGigE0/0/0/2 | node R8, step 1 |
+| `srte_c_133_ep_1.1.1.108` | SRv4 | 133 | R1 → R3 → R5 → R7 → R6 → R8 | `R1:TenGigE0/0/0/1`, `R3:TenGigE0/0/0/0`, `R5:TenGigE0/0/0/1`, `R6:TenGigE0/0/0/2`, `R7:TenGigE0/0/0/1` | R1:TenGigE0/0/0/0 → R2:TenGigE0/0/0/0 → R4:TenGigE0/0/0/1 → R6:TenGigE0/0/0/2 | node R8, SID 133108, step 1 |
+| `srte_c_133_ep_2001:0:108::1` | SRv6 | 133 | R1 → R3 → R5 → R7 → R6 → R8 | `R1:TenGigE0/0/0/1`, `R3:TenGigE0/0/0/0`, `R5:TenGigE0/0/0/1`, `R6:TenGigE0/0/0/2`, `R7:TenGigE0/0/0/1` | R1:TenGigE0/0/0/0 → R2:TenGigE0/0/0/0 → R4:TenGigE0/0/0/1 → R6:TenGigE0/0/0/2 | node R8, step 1 |
+
+`get_lsp_path` reports `hop_count: 4` for each record because it is based on the four-interface generic IGP `resolved_ordered_path`. The FlexAlgo interface-set counts are 4, 4, 6, 6, 6, and 5 for colors 128–133 respectively. The two policies at each color returned matching interface sets.

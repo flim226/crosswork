@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Q6H0pOQ6OGmuKQxV5n/+FmZSvcWrpVYeDgTu17+WUe4=' 'sha256-MqS8hVqP38Ri6xZ50DhewoHvxzrHVHzLd3W69CyhowM=' 'sha256-3wTX4+PHmrus+5wNQpxa7Fh9b0jOdwwD/9lgVCyvIyI=' 'sha256-OoSfhI+Kg7hxD5C1ZC/azEsgUxenWgosW4VW/yDcfuc=' 'wasm-unsafe-eval'; style-src 'sha256-xpGgkg1n2d+GFVOkHIrhcJIdcwtdWEw3lo1Nwuy7/EI='; img-src 'none'; connect-src https://tiles.openfreemap.org blob:; worker-src blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types plan-viewer default">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Q6H0pOQ6OGmuKQxV5n/+FmZSvcWrpVYeDgTu17+WUe4=' 'sha256-MqS8hVqP38Ri6xZ50DhewoHvxzrHVHzLd3W69CyhowM=' 'sha256-3wTX4+PHmrus+5wNQpxa7Fh9b0jOdwwD/9lgVCyvIyI=' 'sha256-VdmFg6sLw0fxqdYYwPqZZaFrJ2jFPAwCDI239SQ7LEw=' 'wasm-unsafe-eval'; style-src 'sha256-xpGgkg1n2d+GFVOkHIrhcJIdcwtdWEw3lo1Nwuy7/EI='; img-src 'none'; connect-src https://tiles.openfreemap.org blob:; worker-src blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types plan-viewer default">
   <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="generator" content="plan-viewer 1.1.0; sql.js 1.12.0; d3 7.9.2; maplibre-gl 6.18.0; sql-wasm.wasm sha256 083460b3e9d428ebbbbaa03918ba55da33d810e0fb3470d4b5d8677b462b2c2b">
@@ -3403,22 +3403,24 @@ Incoming: ${st.in} flow${st.in === 1 ? '' : 's'}, ${fmtBw(st.inT) || '0 Mbps'}</
     };
   }
 
-  // Places each node at its site's location (nearest site up the ParentSite chain that has one), else at its own.
-  // Nodes sharing a site sit on a ring around it. Returns null unless two distinct locations are known.
+  // Places each node at its own location, else at its site's (nearest site up the ParentSite chain that has one).
+  // Nodes placed by a shared site sit on a ring around it. Returns null unless two distinct locations are known.
   function anchoredPositions(nodeRaw, siteRaw, W, H, { uniform, flipY }) {
     const siteWithLocation = siteLocator(siteRaw);
-    const anchors = new Map();
+    const own = new Map();
+    const groups = new Map();
     for (const n of plan.nodes) {
       const site = isBlank(n.Site) ? null : siteWithLocation(n.Site);
-      const raw = site ? siteRaw.get(site) : nodeRaw.get(n.Name);
-      if (!raw) continue;
-      const key = site ? `s:${site}` : `n:${n.Name}`;
-      if (!anchors.has(key)) anchors.set(key, { raw, site, members: [] });
-      anchors.get(key).members.push(n.Name);
+      const raw = nodeRaw.get(n.Name);
+      if (raw) own.set(n.Name, raw);
+      if (!site) continue;
+      if (!groups.has(site)) groups.set(site, { raw: siteRaw.get(site), members: [], ring: [] });
+      groups.get(site).members.push(n.Name);
+      if (!raw) groups.get(site).ring.push(n.Name);
     }
-    const list = [...anchors.values()];
-    if (new Set(list.map(a => `${a.raw.x},${a.raw.y}`)).size < 2) return null;
-    const [x0, x1, y0, y1] = list.reduce(([a, b, c, d], { raw: p }) => [Math.min(a, p.x), Math.max(b, p.x), Math.min(c, p.y), Math.max(d, p.y)], [Infinity, -Infinity, Infinity, -Infinity]);
+    const points = [...own.values(), ...[...groups.values()].map(g => g.raw)];
+    if (new Set(points.map(p => `${p.x},${p.y}`)).size < 2) return null;
+    const [x0, x1, y0, y1] = points.reduce(([a, b, c, d], p) => [Math.min(a, p.x), Math.max(b, p.x), Math.min(c, p.y), Math.max(d, p.y)], [Infinity, -Infinity, Infinity, -Infinity]);
     let sx = x1 > x0 ? W / (x1 - x0) : null;
     let sy = y1 > y0 ? H / (y1 - y0) : null;
     if (uniform) sx = sy = Math.min(sx ?? Infinity, sy ?? Infinity);
@@ -3426,34 +3428,34 @@ Incoming: ${st.in} flow${st.in === 1 ? '' : 's'}, ${fmtBw(st.inT) || '0 Mbps'}</
     const my = (y0 + y1) / 2;
     const place = raw => ({ x: (raw.x - mx) * (sx ?? 0), y: (flipY ? my - raw.y : raw.y - my) * (sy ?? 0) });
 
-    const positions = new Map();
+    const positions = new Map([...own].map(([name, raw]) => [name, place(raw)]));
     const sites = [];
     const siteOf = new Map();
     let viaSite = 0;
-    for (const a of list) {
-      const { x: cx, y: cy } = place(a.raw);
-      const members = a.members.sort(naturalCompare);
-      const r = members.length > 1 ? Math.max(40, (46 * members.length) / (2 * Math.PI)) : 0;
-      members.forEach((name, i) => {
-        const t = -Math.PI / 2 + (2 * Math.PI * i) / members.length;
-        positions.set(name, { x: cx + r * Math.cos(t), y: cy + r * Math.sin(t) });
+    for (const [name, g] of groups) {
+      const { x: cx, y: cy } = place(g.raw);
+      const ring = g.ring.sort(naturalCompare);
+      const r = ring.length > 1 ? Math.max(40, (46 * ring.length) / (2 * Math.PI)) : 0;
+      ring.forEach((m, i) => {
+        const t = -Math.PI / 2 + (2 * Math.PI * i) / ring.length;
+        positions.set(m, { x: cx + r * Math.cos(t), y: cy + r * Math.sin(t) });
       });
-      if (a.site) {
-        viaSite += members.length;
-        for (const m of members) siteOf.set(m, a.site);
-        sites.push({ name: a.site, x: cx, y: cy, r: r + TOPO_HALO_PAD, count: members.length, members });
-      }
+      viaSite += ring.length;
+      const members = g.members.sort(naturalCompare);
+      for (const m of members) siteOf.set(m, name);
+      const pts = members.filter(m => own.has(m)).map(m => positions.get(m));
+      sites.push({ name, x: cx, y: cy, r: r + TOPO_HALO_PAD, count: members.length, members, ring, pts });
     }
     return { positions, sites, viaSite, siteOf, frame: { mx, my, sx, sy }, place };
   }
 
-  // L1 nodes at their site's location, else their own, in the L3 nodes' frame. L1 nodes sharing a spot form a ring.
+  // L1 nodes at their own location, else their site's, in the L3 nodes' frame. L1 nodes sharing a site form a ring.
   function l1AnchoredPositions(res, l1Raw, siteRaw) {
     const locate = siteLocator(siteRaw);
     const spots = new Map();
     for (const n of plan.l1Nodes) {
       if (isBlank(n.Name)) continue;
-      const site = isBlank(n.Site) ? null : locate(n.Site);
+      const site = l1Raw.has(n.Name) || isBlank(n.Site) ? null : locate(n.Site);
       const raw = site ? siteRaw.get(site) : l1Raw.get(n.Name);
       if (!raw) continue;
       const key = site ? `s:${site}` : `n:${n.Name}`;
@@ -3728,7 +3730,20 @@ Incoming: ${st.in} flow${st.in === 1 ? '' : 's'}, ${fmtBw(st.inT) || '0 Mbps'}</
 
   // Halo padding around a site's ring of nodes (node radius 14 + 12), scaled with the nodes.
   const TOPO_HALO_PAD = 26;
-  const haloRadius = s => (s.r - TOPO_HALO_PAD) * topoGroupScale + TOPO_HALO_PAD * topoNodeScale;
+  // Circle around the site's ring (scaled by Group size) and its members drawn at their own location.
+  function siteHaloCircle(s) {
+    const pad = TOPO_HALO_PAD * topoNodeScale;
+    const discs = s.pts.map(p => ({ x: p.x, y: p.y, r: pad }));
+    if (s.ring.length) discs.push({ x: s.x, y: s.y, r: (s.r - TOPO_HALO_PAD) * topoGroupScale + pad });
+    let [x0, x1, y0, y1] = [Infinity, -Infinity, Infinity, -Infinity];
+    for (const d of discs) {
+      x0 = Math.min(x0, d.x - d.r); x1 = Math.max(x1, d.x + d.r);
+      y0 = Math.min(y0, d.y - d.r); y1 = Math.max(y1, d.y + d.r);
+    }
+    const x = (x0 + x1) / 2;
+    const y = (y0 + y1) / 2;
+    return { x, y, r: discs.reduce((m, d) => Math.max(m, Math.hypot(d.x - x, d.y - y) + d.r), 0) };
+  }
 
   function topoLinkControl(l) {
     const s = l.source;
@@ -3818,7 +3833,7 @@ Incoming: ${st.in} flow${st.in === 1 ? '' : 's'}, ${fmtBw(st.inT) || '0 Mbps'}</
     const grouped = topoGroups && mode.sites.length > 0;
     const { nodes, links, sim } = placeTopoNodes(mode, { grouped, prev, shuffle });
     // Positions carried over from the previous view already include its group scale.
-    const siteByMember = new Map(grouped ? [] : mode.sites.flatMap(s => s.members.map(m => [m, s])));
+    const siteByMember = new Map(grouped ? [] : mode.sites.flatMap(s => s.ring.map(m => [m, s])));
     const regroup = from => {
       const k = topoGroupScale / from;
       if (k === 1) return;
@@ -3846,8 +3861,7 @@ Incoming: ${st.in} flow${st.in === 1 ? '' : 's'}, ${fmtBw(st.inT) || '0 Mbps'}</
     topoBaseMap = baseMap;
     const site = root.append('g').selectAll('g').data(grouped ? [] : mode.sites).join('g')
       .attr('class', 'site')
-      .attr('data-site', s => s.name)
-      .attr('transform', s => `translate(${s.x},${s.y})`);
+      .attr('data-site', s => s.name);
     const siteHalo = site.append('circle').attr('class', 'site-halo');
     const siteLabel = site.append('text').attr('class', 'site-label').attr('text-anchor', 'middle')
       .text(s => `${s.name} (${s.count})`);
@@ -3900,8 +3914,10 @@ Incoming: ${st.in} flow${st.in === 1 ? '' : 's'}, ${fmtBw(st.inT) || '0 Mbps'}</
       node.attr('transform', d => `translate(${d.x},${d.y}) scale(${topoNodeScale})`);
     };
     const sized = () => {
-      siteHalo.attr('r', haloRadius);
-      siteLabel.attr('y', s => -haloRadius(s) - 6 * topoNodeScale).style('font-size', `${11 * topoNodeScale}px`);
+      const halo = new Map(mode.sites.map(s => [s, siteHaloCircle(s)]));
+      site.attr('transform', s => `translate(${halo.get(s).x},${halo.get(s).y})`);
+      siteHalo.attr('r', s => halo.get(s).r);
+      siteLabel.attr('y', s => -halo.get(s).r - 6 * topoNodeScale).style('font-size', `${11 * topoNodeScale}px`);
     };
     sim.on('tick', ticked);
     ticked();
@@ -4482,7 +4498,7 @@ Incoming: ${st.in} flow${st.in === 1 ? '' : 's'}, ${fmtBw(st.inT) || '0 Mbps'}</
   function fitTopology() {
     const svgEl = $('topo');
     if (!svgEl || !topoState || !topoState.nodes.length) return;
-    const boxes = topoState.bounds ? topoState.bounds() : [...topoState.nodes.map(n => ({ x: n.x, y: n.y, r: 0 })), ...topoState.sites.map(s => ({ x: s.x, y: s.y, r: haloRadius(s) + 14 * topoNodeScale }))];
+    const boxes = topoState.bounds ? topoState.bounds() : [...topoState.nodes.map(n => ({ x: n.x, y: n.y, r: 0 })), ...topoState.sites.map(s => { const c = siteHaloCircle(s); return { x: c.x, y: c.y, r: c.r + 14 * topoNodeScale }; })];
     const [x0, x1, y0, y1] = boxes.reduce(([a, b, c, d], n) => [Math.min(a, n.x - n.r), Math.max(b, n.x + n.r), Math.min(c, n.y - n.r), Math.max(d, n.y + n.r)], [Infinity, -Infinity, Infinity, -Infinity]);
     const pad = 50;
     const W = svgEl.clientWidth || 1200;
