@@ -1933,16 +1933,24 @@ Incoming: ${st.in} flow${st.in === 1 ? '' : 's'}, ${fmtBw(st.inT) || '0 Mbps'}</
     const options = topoLayoutOptions();
     const mode = currentTopoLayout(options);
     const placed = mode.positions ? mode.positions.size : 0;
-    const siteNote = mode.viaSite ? h`; <b>${mode.viaSite}</b> at their site's location across ${mode.sites.length} site${mode.sites.length === 1 ? '' : 's'}` : '';
+    const located = mode.sites.length - (mode.floatingSites || 0);
+    const siteNote = h`${mode.viaSite ? h`; <b>${mode.viaSite}</b> in rings at their site's location across ${located} site${located === 1 ? '' : 's'}` : ''}${mode.outlying ? h`; <b>${mode.outlying}</b> outside their site's halo, being far from it` : ''}`;
+    const basisRings = mode.kind === 'force' ? located : 0;
+    const ringed = mode.ringed || 0;
+    const ringNote = ringed
+      ? h`. <b>${ringed}</b> node${ringed === 1 ? '' : 's'} without ${{ plot: 'X/Y', geo: 'a longitude/latitude', force: 'a plot position' }[mode.kind]} ${ringed === 1 ? 'is' : 'are'} drawn in a ring per site (${mode.floatingSites} site${mode.floatingSites === 1 ? '' : 's'} with no location), which the force layout moves as one`
+      : '';
+    const restNote = mode.kind !== 'force' && placed + ringed < plan.nodes.length ? '; the rest are placed by the force layout' : '';
     const modeNote = {
-      plot: h`Nodes are placed at their <b>X/Y</b> in plot layout <b>${mode.label}</b> (${placed} of ${plan.nodes.length} nodes${siteNote})${placed < plan.nodes.length ? '; the rest are placed by the force layout' : ''}. `,
+      plot: h`Nodes are placed at their <b>X/Y</b> in plot layout <b>${mode.label}</b> (${placed} of ${plan.nodes.length} nodes${siteNote})${ringNote}${restNote}. `,
       geo: topoMap
-        ? h`Nodes are placed by longitude/latitude on a Web Mercator projection over an OpenFreeMap map (${placed} of ${plan.nodes.length} nodes${siteNote}). Map data is loaded from <b>tiles.openfreemap.org</b> while the map is on. `
-        : h`Nodes are placed by longitude/latitude (${placed} of ${plan.nodes.length} nodes${siteNote}). `,
+        ? h`Nodes are placed by longitude/latitude on a Web Mercator projection over an OpenFreeMap map (${placed} of ${plan.nodes.length} nodes${siteNote})${ringNote}${restNote}. Map data is loaded from <b>tiles.openfreemap.org</b> while the map is on. `
+        : h`Nodes are placed by longitude/latitude (${placed} of ${plan.nodes.length} nodes${siteNote})${ringNote}${restNote}. `,
       force: mode.basis
-        ? h`Force-directed layout (D3), starting from plot layout <b>${mode.basisLabel}</b> and gently pulled towards it (${mode.basis.size} of ${plan.nodes.length} nodes). `
-        : h`Force-directed layout (D3). `,
+        ? h`Force-directed layout (D3), starting from plot layout <b>${mode.basisLabel}</b> and gently pulled towards it (${mode.basis.size} of ${plan.nodes.length} nodes${basisRings ? `; its ${basisRings} site${basisRings === 1 ? '' : 's'} keep their rings, each moved as one` : ''})${ringNote}. `
+        : h`Force-directed layout (D3)${ringNote}. `,
     }[mode.kind];
+    const geoReason = options.some(o => o.kind === 'geo') ? '' : h`<b>No geographic layout:</b> ${geoUnavailableReason()}. `;
     const paletteNote = mode.palette
       ? h`Link colours use the <b>UtilizationColors</b> of plot layout <b>${mode.palette.layout}</b> (${mode.palette.type}). ` : '';
     const groupNote = topoGroups && mode.sites.length
@@ -1979,7 +1987,7 @@ Incoming: ${st.in} flow${st.in === 1 ? '' : 's'}, ${fmtBw(st.inT) || '0 Mbps'}</
         <label class="fa-chip" title="Baseline pane at the bottom: every node and link of the IGP topology"><input type="checkbox" id="topoAlgo0" data-action="topo-algo0"${topoShowAlgo0 ? h` checked` : ''}><i data-color="${FA_BASE_COLOR}"></i>Algo 0 (baseline)</label>
         ${algos.map((a, i) => h`<label class="fa-chip"><input type="checkbox" data-action="topo-algo-chip" data-algo="${a}"${topoHiddenAlgos.has(a) ? '' : h` checked`}><i data-color="${faColor(i)}"></i>Algo ${a}</label>`)}
       </div>` : ''}
-      <div class="note" id="topoNote">${modeNote}${l13d ? h`${paletteNote}${l1Note}` : fa3d ? faNote : h`${paletteNote}${groupNote}Drag a node to pull the graph around it, drag the background to pan, scroll to zoom. ${topoDirectional
+      <div class="note" id="topoNote">${modeNote}${geoReason}${l13d ? h`${paletteNote}${l1Note}` : fa3d ? faNote : h`${paletteNote}${groupNote}Drag a node to pull the graph around it, drag the background to pan, scroll to zoom. ${topoDirectional
     ? 'Each link is split in two: the half next to a node is coloured by the utilisation of traffic leaving that node (A→B near A, B→A near B).'
     : 'Link colour shows the higher of the two directional utilisations.'} Line width shows capacity; parallel circuits between the same nodes fan out as curves, or draw dashed when Curvature is straight. Hover a node to highlight its circuits in cyan; hover a link to highlight it and see details. `}The row filter highlights matching nodes.</div>
       <div class="topo-wrap" id="topoWrap">
@@ -2027,22 +2035,36 @@ Incoming: ${st.in} flow${st.in === 1 ? '' : 's'}, ${fmtBw(st.inT) || '0 Mbps'}</
     };
   }
 
-  // Places each node at its own location, else at its site's (nearest site up the ParentSite chain that has one).
-  // Nodes placed by a shared site sit on a ring around it. Returns null unless two distinct locations are known.
-  function anchoredPositions(nodeRaw, siteRaw, W, H, { uniform, flipY }) {
+  // Members of an Authored site must be at least this far apart at fit scale (two node circles plus a gap).
+  const TOPO_MIN_SPACING = 32;
+  // A member further than this many ring radii from its site's location is drawn outside the site's halo.
+  const TOPO_OUTLIER_RINGS = 3;
+
+  // Resolves every node with a location in one order, per site rather than per node:
+  // 1. The site's centre is its own location, else the nearest one up the ParentSite chain, else the centre of
+  //    its members' own locations. Sites with none of these are left to addFloatingSites.
+  // 2. Members far from a located site keep their own position outside its halo (outliers).
+  // 3. A site is Authored when every remaining member has its own location and none overlap; they keep it.
+  //    Otherwise all remaining members form a ring, ordered and rotated to follow the own locations they have.
+  // Nodes with a location and no site keep it. Returns null unless two distinct locations are known.
+  // With siteRelative (plot layouts), a member's own X/Y in a located site is in that site's own frame (WAE stores
+  // the site's expanded view), so it only orders and turns the ring, measured around the members' own centre.
+  function anchoredPositions(nodeRaw, siteRaw, W, H, { uniform, flipY, siteRelative = false }) {
     const siteWithLocation = siteLocator(siteRaw);
     const own = new Map();
     const groups = new Map();
     for (const n of plan.nodes) {
-      const site = isBlank(n.Site) ? null : siteWithLocation(n.Site);
       const raw = nodeRaw.get(n.Name);
       if (raw) own.set(n.Name, raw);
-      if (!site) continue;
-      if (!groups.has(site)) groups.set(site, { raw: siteRaw.get(site), members: [], ring: [] });
-      groups.get(site).members.push(n.Name);
-      if (!raw) groups.get(site).ring.push(n.Name);
+      if (isBlank(n.Site)) continue;
+      const located = siteWithLocation(n.Site);
+      const key = located || n.Site;
+      if (!groups.has(key)) groups.set(key, { raw: located ? siteRaw.get(located) : null, members: [] });
+      groups.get(key).members.push(n.Name);
     }
-    const points = [...own.values(), ...[...groups.values()].map(g => g.raw)];
+    for (const [key, g] of groups) if (!g.raw && !g.members.some(m => own.has(m))) groups.delete(key);
+    const inSiteFrame = new Set(siteRelative ? [...groups.values()].filter(g => g.raw).flatMap(g => g.members) : []);
+    const points = [...[...own].filter(([name]) => !inSiteFrame.has(name)).map(([, raw]) => raw), ...[...groups.values()].filter(g => g.raw).map(g => g.raw)];
     if (new Set(points.map(p => `${p.x},${p.y}`)).size < 2) return null;
     const [x0, x1, y0, y1] = points.reduce(([a, b, c, d], p) => [Math.min(a, p.x), Math.max(b, p.x), Math.min(c, p.y), Math.max(d, p.y)], [Infinity, -Infinity, Infinity, -Infinity]);
     let sx = x1 > x0 ? W / (x1 - x0) : null;
@@ -2053,24 +2075,57 @@ Incoming: ${st.in} flow${st.in === 1 ? '' : 's'}, ${fmtBw(st.inT) || '0 Mbps'}</
     const place = raw => ({ x: (raw.x - mx) * (sx ?? 0), y: (flipY ? my - raw.y : raw.y - my) * (sy ?? 0) });
 
     const positions = new Map([...own].map(([name, raw]) => [name, place(raw)]));
+    const placement = new Map([...own.keys()].map(name => [name, { how: 'own' }]));
+    const siteName = new Map(plan.nodes.map(n => [n.Name, n.Site]));
+    const centreOf = names => ({ x: d3.mean(names, m => positions.get(m).x), y: d3.mean(names, m => positions.get(m).y) });
+    const gap = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
     const sites = [];
     const siteOf = new Map();
     let viaSite = 0;
-    for (const [name, g] of groups) {
-      const { x: cx, y: cy } = place(g.raw);
-      const ring = g.ring.sort(naturalCompare);
-      const r = ring.length > 1 ? Math.max(40, (46 * ring.length) / (2 * Math.PI)) : 0;
-      ring.forEach((m, i) => {
-        const t = -Math.PI / 2 + (2 * Math.PI * i) / ring.length;
-        positions.set(m, { x: cx + r * Math.cos(t), y: cy + r * Math.sin(t) });
-      });
-      viaSite += ring.length;
+    let outlying = 0;
+    for (const [name, g] of [...groups].sort(([a], [b]) => naturalCompare(a, b))) {
       const members = g.members.sort(naturalCompare);
       for (const m of members) siteOf.set(m, name);
-      const pts = members.filter(m => own.has(m)).map(m => positions.get(m));
-      sites.push({ name, x: cx, y: cy, r: r + TOPO_HALO_PAD, count: members.length, members, ring, pts });
+      const mine = members.filter(m => own.has(m));
+      const centre = g.raw ? place(g.raw) : centreOf(mine);
+      const relative = siteRelative && Boolean(g.raw);
+      const reach = TOPO_OUTLIER_RINGS * Math.max(40, ringRadius(members.length));
+      const outliers = g.raw && !relative ? mine.filter(m => gap(positions.get(m), centre) > reach) : [];
+      const inside = members.filter(m => !outliers.includes(m));
+      const insideOwn = inside.filter(m => own.has(m));
+      const apart = insideOwn.every((a, i) => insideOwn.slice(i + 1).every(b => gap(positions.get(a), positions.get(b)) >= TOPO_MIN_SPACING));
+      const authored = !relative && inside.length > 0 && insideOwn.length === inside.length && apart;
+      let ring = [];
+      let phase = -Math.PI / 2;
+      if (!authored) {
+        const pivot = relative && insideOwn.length ? centreOf(insideOwn) : centre;
+        const angle = m => Math.atan2(positions.get(m).y - pivot.y, positions.get(m).x - pivot.x);
+        const located = insideOwn.slice().sort((a, b) => angle(a) - angle(b));
+        ring = [...located, ...inside.filter(m => !own.has(m))];
+        const step = (2 * Math.PI) / ring.length;
+        if (located.length) {
+          // Rotation that best keeps each located member at the angle of its own position (circular mean).
+          const sin = d3.sum(located, (m, i) => Math.sin(angle(m) - i * step));
+          const cos = d3.sum(located, (m, i) => Math.cos(angle(m) - i * step));
+          if (sin || cos) phase = Math.atan2(sin, cos);
+        }
+        const r = ringRadius(ring.length);
+        ring.forEach((m, i) => positions.set(m, { x: centre.x + r * Math.cos(phase + i * step), y: centre.y + r * Math.sin(phase + i * step) }));
+        viaSite += ring.length;
+      }
+      for (const m of members) {
+        const inherited = siteName.get(m) !== name ? siteName.get(m) : null;
+        const how = outliers.includes(m) ? 'outlier' : authored ? 'own' : 'ring';
+        placement.set(m, { how, site: name, inherited, centred: !g.raw });
+      }
+      outlying += outliers.length;
+      const authoredNames = authored ? inside : [];
+      sites.push({
+        name, x: centre.x, y: centre.y, r: ringRadius(ring.length) + TOPO_HALO_PAD, phase, count: members.length, members, ring,
+        authored: authoredNames, pts: authoredNames.map(m => positions.get(m)), outliers, centred: !g.raw,
+      });
     }
-    return { positions, sites, viaSite, siteOf, frame: { mx, my, sx, sy }, place };
+    return { positions, sites, viaSite, outlying, siteOf, placement, frame: { mx, my, sx, sy }, place };
   }
 
   // L1 nodes at their own location, else their site's, in the L3 nodes' frame. L1 nodes sharing a site form a ring.
@@ -2113,7 +2168,7 @@ Incoming: ${st.in} flow${st.in === 1 ? '' : 's'}, ${fmtBw(st.inT) || '0 Mbps'}</
       } else if (!isBlank(e.ElementNode)) nodeRaw.set(e.ElementNode, { x, y });
       else if (!isBlank(e.ElementSite)) siteRaw.set(e.ElementSite, { x, y });
     }
-    const res = anchoredPositions(nodeRaw, siteRaw, W, H, { uniform: true, flipY: false });
+    const res = anchoredPositions(nodeRaw, siteRaw, W, H, { uniform: true, flipY: false, siteRelative: true });
     if (res && plan.l1Nodes.length) res.l1Positions = l1AnchoredPositions(res, l1Raw, siteRaw);
     return res;
   }
@@ -2124,17 +2179,37 @@ Incoming: ${st.in} flow${st.in === 1 ? '' : 's'}, ${fmtBw(st.inT) || '0 Mbps'}</
     return { x: (lon + 180) / 360, y: (1 - Math.log(Math.tan(phi) + 1 / Math.cos(phi)) / Math.PI) / 2 };
   }
 
-  // Longitude/Latitude of nodes or their sites; offered only when every node can be placed.
+  // 0, 0 is the usual placeholder for an unset location, so it counts as none.
+  const hasLonLat = r => Boolean(r) && num(r.Longitude) !== null && num(r.Latitude) !== null && !(+r.Longitude === 0 && +r.Latitude === 0);
+
+  // Why no node can be placed geographically: nothing has a longitude/latitude, or everything located shares one spot.
+  function geoUnavailableReason() {
+    const has = hasLonLat;
+    const sitesWithLoc = plan.sites.filter(has);
+    if (!sitesWithLoc.length && !plan.nodes.some(has)) {
+      return plan.sites.length
+        ? `none of the ${plan.nodes.length} nodes or ${plan.sites.length} sites has a Longitude and Latitude`
+        : `none of the ${plan.nodes.length} nodes has a Longitude and Latitude, and the plan has no sites`;
+    }
+    const locate = siteLocator(new Map(sitesWithLoc.map(s => [s.Name, s])));
+    if (!plan.nodes.some(n => has(n) || (!isBlank(n.Site) && locate(n.Site)))) {
+      return `${sitesWithLoc.length} site${sitesWithLoc.length === 1 ? ' has' : 's have'} a Longitude and Latitude, but no node has one or belongs to such a site`;
+    }
+    return 'every node with a location (its own or its site\'s) is at the same longitude/latitude, so there is nothing to spread out';
+  }
+
+  // Longitude/Latitude of nodes or their sites; offered when at least two distinct locations are known.
+  // Nodes without one (on themselves or up their site's ParentSite chain) are placed by the force layout.
   // With the map on, positions use Web Mercator at one scale for both axes so they line up with the tiles.
   function geoPositions(W, H, map) {
     const coords = r => {
-      if (num(r.Longitude) === null || num(r.Latitude) === null) return null;
+      if (!hasLonLat(r)) return null;
       return map ? mercator(+r.Longitude, +r.Latitude) : { x: +r.Longitude, y: +r.Latitude };
     };
     const nodeRaw = new Map(plan.nodes.map(n => [n.Name, coords(n)]).filter(([, p]) => p));
     const siteRaw = new Map(plan.sites.map(st => [st.Name, coords(st)]).filter(([, p]) => p));
     const res = anchoredPositions(nodeRaw, siteRaw, W, H, map ? { uniform: true, flipY: false } : { uniform: false, flipY: true });
-    if (!res || res.positions.size !== plan.nodes.length) return null;
+    if (!res) return null;
     if (plan.l1Nodes.length) {
       res.l1Positions = l1AnchoredPositions(res, new Map(plan.l1Nodes.map(n => [n.Name, coords(n)]).filter(([, p]) => p)), siteRaw);
       res.l1Waypoints = new Map();
@@ -2218,6 +2293,80 @@ Incoming: ${st.in} flow${st.in === 1 ? '' : 's'}, ${fmtBw(st.inT) || '0 Mbps'}</
     }));
   }
 
+  const ringRadius = n => (n > 1 ? Math.max(40, (46 * n) / (2 * Math.PI)) : 0);
+
+  // Sites with no location at all (nor any member with one): their members without a position form a ring
+  // that the force layout moves as one (see siteRingForce).
+  function addFloatingSites(o) {
+    const positioned = o.positions || o.basis || new Map();
+    const rings = new Map();
+    for (const n of plan.nodes) {
+      if (isBlank(n.Site) || o.siteOf.has(n.Name) || positioned.has(n.Name)) continue;
+      if (!rings.has(n.Site)) rings.set(n.Site, []);
+      rings.get(n.Site).push(n.Name);
+    }
+    const sites = [...o.sites];
+    const siteOf = new Map(o.siteOf);
+    const placement = new Map(o.placement || []);
+    for (const [name, ring] of [...rings].sort(([a], [b]) => naturalCompare(a, b))) {
+      ring.sort(naturalCompare);
+      for (const m of ring) {
+        siteOf.set(m, name);
+        placement.set(m, { how: 'floating', site: name });
+      }
+      sites.push({
+        name, x: 0, y: 0, r: ringRadius(ring.length) + TOPO_HALO_PAD, phase: -Math.PI / 2, count: ring.length, members: ring, ring,
+        authored: [], pts: [], outliers: [], floating: true, noLocation: true,
+      });
+    }
+    const unlocated = sites.filter(s => s.noLocation);
+    return { ...o, sites, siteOf, placement, ringed: d3.sum(unlocated, s => s.ring.length), floatingSites: unlocated.length };
+  }
+
+  // Keeps each floating site's members on a rigid ring (radius scaled by Group size) around their moving centre.
+  // A held (dragged) member fixes the centre; the others are set to their slots after the decay d3 applies.
+  function siteRingForce(groups) {
+    const keep = 1 - 0.4;
+    return () => {
+      for (const { site, members } of groups) {
+        const r = (site.r - TOPO_HALO_PAD) * topoGroupScale;
+        const slot = i => {
+          const t = site.phase + (2 * Math.PI * i) / members.length;
+          return [r * Math.cos(t), r * Math.sin(t)];
+        };
+        const held = members.findIndex(d => d.fx !== null && d.fx !== undefined);
+        if (held >= 0) {
+          const [ox, oy] = slot(held);
+          site.x = members[held].fx - ox;
+          site.y = members[held].fy - oy;
+        } else {
+          site.x = d3.mean(members, d => d.x + d.vx * keep);
+          site.y = d3.mean(members, d => d.y + d.vy * keep);
+        }
+        members.forEach((d, i) => {
+          if (i === held) return;
+          const [ox, oy] = slot(i);
+          d.vx = (site.x + ox - d.x) / keep;
+          d.vy = (site.y + oy - d.y) / keep;
+        });
+      }
+    };
+  }
+
+  // How a node got its position in a layout, for its tooltip.
+  function placementText(mode, p) {
+    const force = mode.kind === 'force';
+    const coords = mode.kind === 'geo' ? 'longitude/latitude' : 'X/Y';
+    const where = force ? ` in plot layout ${mode.basisLabel}` : mode.kind === 'plot' ? ` in plot layout ${mode.label}` : '';
+    const pulled = force ? ', pulled towards it by the force layout' : '';
+    if (!p) return force && mode.basis ? `placed by the force layout (no X/Y in plot layout ${mode.basisLabel})` : 'placed by the force layout';
+    if (p.how === 'floating') return `ring of site ${p.site}, which has no location; placed by the force layout`;
+    if (p.how === 'own') return `own ${coords}${where}${p.site ? ` (site ${p.site} keeps its members' own ${coords})` : ''}${pulled}`;
+    if (p.how === 'outlier') return `own ${coords}${where}, outside the halo of site ${p.site}, which is far away${pulled}`;
+    const at = p.inherited ? `parent site ${p.site} (site ${p.inherited} has no location)` : `site ${p.site}`;
+    return `ring at ${at}${p.centred ? `, centred on its members' own ${coords}` : ''}${where}${force ? ', moved as one by the force layout' : ''}`;
+  }
+
   // Plot layouts with node coordinates (Default first), then geographic when available, then force-directed.
   function topoLayoutOptions() {
     const names = [...new Set([...plan.plotLayouts.map(l => l.Name), ...plan.plotElements.map(e => e.PlotLayoutName)])]
@@ -2229,15 +2378,17 @@ Incoming: ${st.in} flow${st.in === 1 ? '' : 's'}, ${fmtBw(st.inT) || '0 Mbps'}</
     const options = [];
     for (const name of names) {
       const res = plotLayoutPositions(name, W, H);
-      if (res) options.push({ id: `plot:${name}`, kind: 'plot', label: name, ...res });
+      if (res) options.push(addFloatingSites({ id: `plot:${name}`, kind: 'plot', label: name, ...res }));
     }
     const geo = geoPositions(W, H, topoMap);
-    if (geo) options.push({ id: 'geo', kind: 'geo', label: 'Geographic (longitude/latitude)', ...geo });
+    if (geo) options.push(addFloatingSites({ id: 'geo', kind: 'geo', label: 'Geographic (longitude/latitude)', ...geo }));
     const basis = options.find(o => o.kind === 'plot' && o.label === 'Default') || options.find(o => o.kind === 'plot');
-    options.push({
-      id: 'force', kind: 'force', label: 'Force-directed', positions: null, sites: [], viaSite: 0, siteOf: new Map(),
-      basis: basis ? basis.positions : null, basisLabel: basis ? basis.label : null,
-    });
+    // The basis layout's sites, resolved the same way, become rings that move with the force layout.
+    const forceSites = basis ? basis.sites.map(s => ({ ...s, floating: true, seed: { x: s.x, y: s.y } })) : [];
+    options.push(addFloatingSites({
+      id: 'force', kind: 'force', label: 'Force-directed', positions: null, sites: forceSites, viaSite: 0, siteOf: new Map(basis ? basis.siteOf : []),
+      placement: new Map(basis ? basis.placement : []), basis: basis ? basis.positions : null, basisLabel: basis ? basis.label : null,
+    }));
     const shared = (basis && utilPalette(basis.label)) || utilPalette('Default');
     for (const o of options) o.palette = o.kind === 'plot' ? utilPalette(o.label) : shared;
     return options;
@@ -2409,12 +2560,13 @@ Incoming: ${st.in} flow${st.in === 1 ? '' : 's'}, ${fmtBw(st.inT) || '0 Mbps'}</
     const fixed = mode.positions;
     const basis = mode.basis || null;
     const items = [
-      ...(grouped ? mode.sites.map(s => ({ id: `site:${s.name}`, site: s, pin: { x: s.x, y: s.y } })) : []),
+      ...(grouped ? mode.sites.map(s => ({ id: `site:${s.name}`, site: s, pin: s.floating ? null : { x: s.x, y: s.y } })) : []),
       ...plan.nodes.filter(n => !grouped || !mode.siteOf.has(n.Name)).map(n => ({ id: n.Name, n, pin: fixed && fixed.get(n.Name) })),
     ];
+    const target = d => (basis && basis.get(d.id)) || (d.site && d.site.seed) || null;
     const nodes = items.map(it => {
-      const p = (prev && prev.get(it.id)) || it.pin || (basis && !shuffle && basis.get(it.id));
       const d = { id: it.id, n: it.n, site: it.site, pinned: Boolean(it.pin) };
+      const p = (prev && prev.get(it.id)) || it.pin || (!shuffle && target(d));
       if (p) { d.x = p.x; d.y = p.y; } else if (shuffle) { d.x = (Math.random() - 0.5) * 800; d.y = (Math.random() - 0.5) * 500; }
       if (it.pin) { d.fx = d.x; d.fy = d.y; }
       return d;
@@ -2423,13 +2575,48 @@ Incoming: ${st.in} flow${st.in === 1 ? '' : 's'}, ${fmtBw(st.inT) || '0 Mbps'}</
     const links = grouped
       ? groupedLinks(name => (mode.siteOf.has(name) ? `site:${mode.siteOf.get(name)}` : name), new Set(nodes.map(d => d.id)))
       : topoLinks(new Set(plan.nodes.map(n => n.Name)));
+    const byId = new Map(nodes.map(d => [d.id, d]));
+    // Unplaced nodes start next to the placed nodes they connect to, a few hops deep, rather than at the centre.
+    if (!shuffle) {
+      const near = new Map();
+      for (const l of links) {
+        for (const [a, b] of [[l.source, l.target], [l.target, l.source]]) {
+          if (!near.has(a)) near.set(a, []);
+          near.get(a).push(b);
+        }
+      }
+      for (let pass = 0; pass < 3; pass++) {
+        const seeded = [];
+        nodes.forEach((d, i) => {
+          if (d.x !== undefined) return;
+          const placed = (near.get(d.id) || []).map(id => byId.get(id)).filter(o => o && o.x !== undefined);
+          if (!placed.length) return;
+          const t = i * 2.39996;
+          seeded.push([d, d3.mean(placed, o => o.x) + 30 * Math.cos(t), d3.mean(placed, o => o.y) + 30 * Math.sin(t)]);
+        });
+        for (const [d, x, y] of seeded) { d.x = x; d.y = y; }
+        if (!seeded.length) break;
+      }
+    }
+    // With anchors in the layout, unplaced nodes are pulled only gently towards the centre, so their links place them.
+    const gravity = fixed || basis ? 0.02 : 0.1;
+    const pull = d => (target(d) ? 0.2 : gravity);
     const sim = d3.forceSimulation(nodes)
       .force('link', d3.forceLink(links).id(d => d.id).distance(l => 90 + 6 * Math.min(l.parallel - 1, 6)))
       .force('charge', d3.forceManyBody().strength(-420))
       .force('collide', d3.forceCollide(28))
-      .force('x', d3.forceX(d => (basis && basis.has(d.id) ? basis.get(d.id).x : 0)).strength(d => (basis && basis.has(d.id) ? 0.2 : 0.1)))
-      .force('y', d3.forceY(d => (basis && basis.has(d.id) ? basis.get(d.id).y : 0)).strength(d => (basis && basis.has(d.id) ? 0.2 : 0.1)))
+      .force('x', d3.forceX(d => (target(d) ? target(d).x : 0)).strength(pull))
+      .force('y', d3.forceY(d => (target(d) ? target(d).y : 0)).strength(pull))
       .stop();
+    if (!grouped) {
+      for (const s of mode.sites) s.pts = (s.authored || []).map(m => byId.get(m)).filter(Boolean);
+      const rings = mode.sites.filter(s => s.floating && s.ring.length).map(s => ({ site: s, members: s.ring.map(m => byId.get(m)) }));
+      for (const { site, members } of rings) {
+        site.x = d3.mean(members, d => d.x);
+        site.y = d3.mean(members, d => d.y);
+      }
+      if (rings.length) sim.force('ring', siteRingForce(rings));
+    }
     if (!prev && !allPinned) {
       const ticks = nodes.length > 1000 ? 150 : 300;
       for (let i = 0; i < ticks; i++) sim.tick();
@@ -2458,18 +2645,20 @@ Incoming: ${st.in} flow${st.in === 1 ? '' : 's'}, ${fmtBw(st.inT) || '0 Mbps'}</
     const { nodes, links, sim } = placeTopoNodes(mode, { grouped, prev, shuffle });
     // Positions carried over from the previous view already include its group scale.
     const siteByMember = new Map(grouped ? [] : mode.sites.flatMap(s => s.ring.map(m => [m, s])));
-    const regroup = from => {
-      const k = topoGroupScale / from;
-      if (k === 1) return;
+    // Floating rings are settled at the current Group size, so a fresh layout leaves them as they are.
+    const regroup = (from, floatingFrom = from) => {
       for (const d of nodes) {
         const s = siteByMember.get(d.id);
         if (!s) continue;
+        const k = topoGroupScale / (s.floating ? floatingFrom : from);
+        if (k === 1) continue;
         d.x = s.x + (d.x - s.x) * k;
         d.y = s.y + (d.y - s.y) * k;
         if (d.fx !== null && d.fx !== undefined) { d.fx = d.x; d.fy = d.y; }
       }
     };
-    regroup(prev ? (prevState.groupScale ?? 1) : 1);
+    if (prev) regroup(prevState.groupScale ?? 1);
+    else regroup(1, topoGroupScale);
     const maxCap = links.reduce((m, l) => Math.max(m, l.c._cap || 0), 0);
     const width = l => (maxCap && l.c._cap ? 1.5 + 3.5 * Math.sqrt(l.c._cap / maxCap) : 2);
     const fixedLayout = mode.kind !== 'force';
@@ -2489,6 +2678,9 @@ Incoming: ${st.in} flow${st.in === 1 ? '' : 's'}, ${fmtBw(st.inT) || '0 Mbps'}</
     const siteHalo = site.append('circle').attr('class', 'site-halo');
     const siteLabel = site.append('text').attr('class', 'site-label').attr('text-anchor', 'middle')
       .text(s => `${s.name} (${s.count})`);
+    const nodeById = new Map(nodes.map(d => [d.id, d]));
+    const tethers = grouped ? [] : mode.sites.flatMap(s => (s.outliers || []).map(m => ({ s, d: nodeById.get(m) })).filter(t => t.d));
+    const tether = root.append('g').selectAll('line').data(tethers).join('line').attr('class', 'site-tether');
     const pal = mode.palette;
     const colorOf = u => (pal ? paletteColor(pal, u) : null);
     const bandOf = u => (colorOf(u) ? 'u-pal' : utilClass(u));
@@ -2542,8 +2734,18 @@ Incoming: ${st.in} flow${st.in === 1 ? '' : 's'}, ${fmtBw(st.inT) || '0 Mbps'}</
       site.attr('transform', s => `translate(${halo.get(s).x},${halo.get(s).y})`);
       siteHalo.attr('r', s => halo.get(s).r);
       siteLabel.attr('y', s => -halo.get(s).r - 6 * topoNodeScale).style('font-size', `${11 * topoNodeScale}px`);
+      // From the outlier to the nearest point of its site's halo.
+      const edgeOf = t => {
+        const c = halo.get(t.s);
+        const len = Math.hypot(t.d.x - c.x, t.d.y - c.y) || 1;
+        return { x: c.x + ((t.d.x - c.x) / len) * c.r, y: c.y + ((t.d.y - c.y) / len) * c.r };
+      };
+      tether.each(function (t) {
+        const p = edgeOf(t);
+        d3.select(this).attr('x1', t.d.x).attr('y1', t.d.y).attr('x2', p.x).attr('y2', p.y);
+      });
     };
-    sim.on('tick', ticked);
+    sim.on('tick', !grouped && mode.sites.length ? () => { ticked(); sized(); } : ticked);
     ticked();
     sized();
 
@@ -2576,6 +2778,7 @@ Incoming: ${st.in} flow${st.in === 1 ? '' : 's'}, ${fmtBw(st.inT) || '0 Mbps'}</
 
     topoState = {
       nodes, sites: mode.sites, edges: links, sim, zoom, redraw: ticked, resize: sized, transform: null, nodesByName: new Map(plan.nodes.map(n => [n.Name, n])),
+      placement: mode.placement || new Map(), layout: mode,
       groupScale: topoGroupScale,
       regroup: () => {
         regroup(topoState.groupScale);
@@ -3264,7 +3467,8 @@ Incoming: ${st.in} flow${st.in === 1 ? '' : 's'}, ${fmtBw(st.inT) || '0 Mbps'}</
       content = h`<b>${n.Name}</b>${n.Site ? h` <span class="muted">@ ${n.Site}</span>` : ''}<br>
         ${n.IPAddress ? h`IPv4 <span class="mono">${n.IPAddress}</span><br>` : ''}
         ${n.IPV6Address ? h`IPv6 <span class="mono">${n.IPV6Address}</span><br>` : ''}
-        ${deg} circuit(s)${n.Vendor ? ` · ${n.Vendor} ${n.Model || ''}` : ''}<br><span class="muted">Double-click to open in Nodes</span>`;
+        ${deg} circuit(s)${n.Vendor ? ` · ${n.Vendor} ${n.Model || ''}` : ''}<br>
+        <span class="muted">Position: ${placementText(topoState.layout, topoState.placement.get(n.Name))}</span><br><span class="muted">Double-click to open in Nodes</span>`;
     } else if (edge && topoState.edges[Number(edge.dataset.i)].circuits) {
       const l = topoState.edges[Number(edge.dataset.i)];
       const label = id => (id.startsWith('site:') ? id.slice(5) : id);
