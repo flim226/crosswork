@@ -1,0 +1,1459 @@
+<Network>
+Property	Value
+Title	
+Version	8.0.-1
+
+<NetworkOptions>
+Option	Value
+EnforceAdjSIDLocalization	TRUE
+IGP_Protocol	ISIS
+SegmentRoutingSIDValidation	TRUE
+
+<AS>
+ASN	Name	Type	ExternalMesh	IGPProtocol	Description	Tags
+64000		internal	exclude	isis		
+
+<Nodes>
+Name	Site	Function	Protected	Active	Type	ISISArea	AS	BGPID	AvoidTransit	SRCapable	PCEPInstantiation	IPAddress	IPV6Address	Description	UUID	Vendor	Model	OS	IPManage	CostInitial	CostPerPeriod	LastTemplateUpdate	Longitude	Latitude	Failed	Tags	MaximumSIDDepth	NetIntSNMP_Error	NetIntSource	NetIntRE0CPU1m	NetIntRE0CPU5m	NetIntRE0Mem	NetIntRE1CPU1m	NetIntRE1CPU5m	NetIntRE1Mem
+R4		core	F	T	physical		64000		No	T	T	1.1.1.104	2001:0:104::1		ddfaeb2e-1143-4c5d-b217-7dc92b29e752					0.0	0.0				F	cli;clock-drift-check;gnmi;ios-xr;PM_1_CEPMINTERFACE_cisco_pm_collector.snmp;PM_2_SRPOLICY_ios_xr_pm_gnmi_collector.gnmi;PM_2_SRPOLICY_ios_xr_pm_gnmi_collector.snmp;PM_3_SRV6LOCATOR_ios_xr_pm_collector.gnmi;reach-check;snmp;te-tunnel-id	12								
+R6		core	F	T	physical		64000		No	T	T	1.1.1.106	2001:0:106::1		bc08887f-1ba9-4c0a-9ae1-8c686ed4353e					0.0	0.0				F	cli;clock-drift-check;gnmi;ios-xr;PM_1_CEPMINTERFACE_cisco_pm_collector.snmp;PM_2_SRPOLICY_ios_xr_pm_gnmi_collector.gnmi;PM_2_SRPOLICY_ios_xr_pm_gnmi_collector.snmp;PM_3_SRV6LOCATOR_ios_xr_pm_collector.gnmi;reach-check;snmp;te-tunnel-id	12								
+R1		core	F	T	physical		64000		No	T	T	1.1.1.101	2001:0:101::1		96cb4c78-3cc0-4da7-aa8a-8d14082b4d5d					0.0	0.0				F	cli;clock-drift-check;gnmi;ios-xr;PM_1_CEPMINTERFACE_cisco_pm_collector.snmp;PM_2_SRPOLICY_ios_xr_pm_gnmi_collector.gnmi;PM_2_SRPOLICY_ios_xr_pm_gnmi_collector.snmp;PM_3_SRV6LOCATOR_ios_xr_pm_collector.gnmi;reach-check;snmp;te-tunnel-id	12								
+R7		core	F	T	physical		64000		No	T	T	1.1.1.107	2001:0:107::1		76e69b33-9653-46f3-b2d0-6af0d52c6eb7					0.0	0.0				F	cli;clock-drift-check;gnmi;ios-xr;PM_1_CEPMINTERFACE_cisco_pm_collector.snmp;PM_2_SRPOLICY_ios_xr_pm_gnmi_collector.gnmi;PM_2_SRPOLICY_ios_xr_pm_gnmi_collector.snmp;PM_3_SRV6LOCATOR_ios_xr_pm_collector.gnmi;reach-check;snmp;te-tunnel-id	12								
+R3		core	F	T	physical		64000		No	T	T	1.1.1.103	2001:0:103::1		fbb0e504-dfb6-4e13-b5e4-ba27998450f2					0.0	0.0				F	cli;clock-drift-check;gnmi;ios-xr;PM_1_CEPMINTERFACE_cisco_pm_collector.snmp;PM_2_SRPOLICY_ios_xr_pm_gnmi_collector.gnmi;PM_2_SRPOLICY_ios_xr_pm_gnmi_collector.snmp;PM_3_SRV6LOCATOR_ios_xr_pm_collector.gnmi;reach-check;snmp;te-tunnel-id	12								
+R9		core	F	T	physical		64000		No	T	T	1.1.1.109	2001:0:109::1		4ef7626b-ff70-413d-9a82-cf8e93b62e2a					0.0	0.0				F	cli;clock-drift-check;gnmi;ios-xr;PM_1_CEPMINTERFACE_cisco_pm_collector.snmp;PM_2_SRPOLICY_ios_xr_pm_gnmi_collector.gnmi;PM_2_SRPOLICY_ios_xr_pm_gnmi_collector.snmp;PM_3_SRV6LOCATOR_ios_xr_pm_collector.gnmi;reach-check;snmp;te-tunnel-id	12								
+R2		core	F	T	physical		64000		No	T	T	1.1.1.102	2001:0:102::1		68296aa0-74fa-441d-8b83-ae3ef19e6ef9					0.0	0.0				F	cli;clock-drift-check;gnmi;ios-xr;PM_1_CEPMINTERFACE_cisco_pm_collector.snmp;PM_2_SRPOLICY_ios_xr_pm_gnmi_collector.gnmi;PM_2_SRPOLICY_ios_xr_pm_gnmi_collector.snmp;PM_3_SRV6LOCATOR_ios_xr_pm_collector.gnmi;reach-check;snmp;te-tunnel-id	12								
+R8		core	F	T	physical		64000		No	T	T	1.1.1.108	2001:0:108::1		03cd8749-6652-4763-9dce-28a6c52c2dfc					0.0	0.0				F	cli;clock-drift-check;gnmi;ios-xr;PM_1_CEPMINTERFACE_cisco_pm_collector.snmp;PM_2_SRPOLICY_ios_xr_pm_gnmi_collector.gnmi;PM_2_SRPOLICY_ios_xr_pm_gnmi_collector.snmp;PM_3_SRV6LOCATOR_ios_xr_pm_collector.gnmi;reach-check;snmp;te-tunnel-id	12								
+R5		core	F	T	physical		64000		No	T	T	1.1.1.105	2001:0:105::1		990bbf11-c2cc-49f2-bcf7-88d88202bb25					0.0	0.0				F	cli;clock-drift-check;gnmi;ios-xr;PM_1_CEPMINTERFACE_cisco_pm_collector.snmp;PM_2_SRPOLICY_ios_xr_pm_gnmi_collector.gnmi;PM_2_SRPOLICY_ios_xr_pm_gnmi_collector.snmp;PM_3_SRV6LOCATOR_ios_xr_pm_collector.gnmi;reach-check;snmp;te-tunnel-id	12								
+
+<NodeSIDs>
+Node	SID	Type	SRAlgorithm	Protected	IPV6
+R4	100104	REGULAR	0	T	F
+R4	128104	FLEX-ALGO	128	T	F
+R4	129104	FLEX-ALGO	129	T	F
+R6	100106	REGULAR	0	T	F
+R6	128106	FLEX-ALGO	128	T	F
+R6	129106	FLEX-ALGO	129	T	F
+R1	100101	REGULAR	0	T	F
+R1	128101	FLEX-ALGO	128	T	F
+R1	129101	FLEX-ALGO	129	T	F
+R1	130101	FLEX-ALGO	130	T	F
+R1	140101	FLEX-ALGO	140	T	F
+R1	141101	FLEX-ALGO	141	T	F
+R7	100107	REGULAR	0	T	F
+R7	128107	FLEX-ALGO	128	T	F
+R7	130107	FLEX-ALGO	130	T	F
+R3	100103	REGULAR	0	T	F
+R3	128103	FLEX-ALGO	128	T	F
+R3	130103	FLEX-ALGO	130	T	F
+R3	140103	FLEX-ALGO	140	T	F
+R3	141103	FLEX-ALGO	141	T	F
+R3	129103	FLEX-ALGO	129	T	F
+R9	100109	REGULAR	0	T	F
+R9	128109	FLEX-ALGO	128	T	F
+R9	129109	FLEX-ALGO	129	T	F
+R9	130109	FLEX-ALGO	130	T	F
+R2	100102	REGULAR	0	T	F
+R2	128102	FLEX-ALGO	128	T	F
+R2	129102	FLEX-ALGO	129	T	F
+R2	140102	FLEX-ALGO	140	T	F
+R2	141102	FLEX-ALGO	141	T	F
+R2	130102	FLEX-ALGO	130	T	F
+R8	100108	REGULAR	0	T	F
+R8	128108	FLEX-ALGO	128	T	F
+R8	129108	FLEX-ALGO	129	T	F
+R8	130108	FLEX-ALGO	130	T	F
+R5	100105	REGULAR	0	T	F
+R5	128105	FLEX-ALGO	128	T	F
+R5	130105	FLEX-ALGO	130	T	F
+
+<SRv6NodeSIDs>
+Node	SID	SRAlgorithm	Protected
+R4	fcbb:bb00:104::/48	0	T
+R4	fcbb:bb01:104::/48	128	T
+R4	fcbb:bb02:104::/48	129	T
+R6	fcbb:bb00:106::/48	0	T
+R6	fcbb:bb01:106::/48	128	T
+R6	fcbb:bb02:106::/48	129	T
+R1	fcbb:bb00:101::/48	0	T
+R1	fcbb:bb01:101::/48	128	T
+R1	fcbb:bb02:101::/48	129	T
+R1	fcbb:bb03:101::/48	130	T
+R7	fcbb:bb00:107::/48	0	T
+R7	fcbb:bb01:107::/48	128	T
+R7	fcbb:bb03:107::/48	130	T
+R3	fcbb:bb00:103::/48	0	T
+R3	fcbb:bb01:103::/48	128	T
+R3	fcbb:bb03:103::/48	130	T
+R3	fcbb:bb02:103::/48	129	T
+R9	fcbb:bb00:109::/48	0	T
+R9	fcbb:bb01:109::/48	128	T
+R9	fcbb:bb02:109::/48	129	T
+R9	fcbb:bb03:109::/48	130	T
+R2	fcbb:bb00:102::/48	0	T
+R2	fcbb:bb01:102::/48	128	T
+R2	fcbb:bb02:102::/48	129	T
+R2	fcbb:bb03:102::/48	130	T
+R8	fcbb:bb00:108::/48	0	T
+R8	fcbb:bb01:108::/48	128	T
+R8	fcbb:bb02:108::/48	129	T
+R8	fcbb:bb03:108::/48	130	T
+R5	fcbb:bb00:105::/48	0	T
+R5	fcbb:bb01:105::/48	128	T
+R5	fcbb:bb03:105::/48	130	T
+
+<NodePrefixLoopbacks>
+Node	IPAddress	IGPProcessID	OSPFArea	ISISLevel
+R4	1.1.1.104	200		Level2
+R4	1.1.1.104	100		Level2
+R6	1.1.1.106	200		Level2
+R1	1.1.1.101	100		Level2
+R7	1.1.1.107	200		Level2
+R3	1.1.1.103	100		Level2
+R9	1.1.1.109	100		Level2
+R2	1.1.1.102	100		Level2
+R8	1.1.1.108	200		Level2
+R5	1.1.1.105	200		Level2
+R5	1.1.1.105	100		Level2
+
+<NodeSIDPrefixLoopbacks>
+Node	SID	IPAddress	IGPProcessID
+R4	100104	1.1.1.104	100
+R4	100104	1.1.1.104	200
+R4	128104	1.1.1.104	100
+R4	128104	1.1.1.104	200
+R4	129104	1.1.1.104	100
+R4	129104	1.1.1.104	200
+R6	100106	1.1.1.106	200
+R6	128106	1.1.1.106	200
+R6	129106	1.1.1.106	200
+R1	100101	1.1.1.101	100
+R1	128101	1.1.1.101	100
+R1	129101	1.1.1.101	100
+R1	130101	1.1.1.101	100
+R1	140101	1.1.1.101	100
+R1	141101	1.1.1.101	100
+R7	100107	1.1.1.107	200
+R7	128107	1.1.1.107	200
+R7	130107	1.1.1.107	200
+R3	100103	1.1.1.103	100
+R3	128103	1.1.1.103	100
+R3	130103	1.1.1.103	100
+R3	140103	1.1.1.103	100
+R3	141103	1.1.1.103	100
+R3	129103	1.1.1.103	100
+R9	100109	1.1.1.109	100
+R9	128109	1.1.1.109	100
+R9	129109	1.1.1.109	100
+R9	130109	1.1.1.109	100
+R2	100102	1.1.1.102	100
+R2	128102	1.1.1.102	100
+R2	129102	1.1.1.102	100
+R2	140102	1.1.1.102	100
+R2	141102	1.1.1.102	100
+R2	130102	1.1.1.102	100
+R8	100108	1.1.1.108	200
+R8	128108	1.1.1.108	200
+R8	129108	1.1.1.108	200
+R8	130108	1.1.1.108	200
+R5	100105	1.1.1.105	100
+R5	100105	1.1.1.105	200
+R5	128105	1.1.1.105	100
+R5	128105	1.1.1.105	200
+R5	130105	1.1.1.105	100
+R5	130105	1.1.1.105	200
+
+<NodeFlexAlgorithms>
+Node	FlexAlgo	IGPProcessID
+R4	128	100
+R4	128	200
+R4	129	100
+R4	129	200
+R6	128	200
+R6	129	200
+R1	128	100
+R1	129	100
+R1	130	100
+R1	140	100
+R1	141	100
+R7	128	200
+R7	130	200
+R3	128	100
+R3	129	100
+R3	130	100
+R3	140	100
+R3	141	100
+R9	128	100
+R9	129	100
+R9	130	100
+R2	128	100
+R2	129	100
+R2	130	100
+R2	140	100
+R2	141	100
+R8	128	200
+R8	129	200
+R8	130	200
+R5	128	100
+R5	128	200
+R5	130	100
+R5	130	200
+
+<IPv6NodePrefixes>
+Node	IPv6Prefix	IGPProcessID	ISISLevel	Redistributed	Leaked	AdvNode	SRv6Locator	Metric	SRAlgorithm
+R4	fcbb:bb00:109::/48	200	Level2	T	F	F	T	21	0
+R4	fcbb:bb00:101::/48	200	Level2	T	F	F	T	21	0
+R4	fcbb:bb00:102::/48	200	Level2	T	F	F	T	11	0
+R4	fcbb:bb00:103::/48	200	Level2	T	F	F	T	11	0
+R4	fcbb:bb00:104::/48	200	Level2	F	F	F	T	1	0
+R4	fcbb:bb02:104::/48	200	Level2	F	F	F	T	1	129
+R4	fcbb:bb02:109::/48	200	Level2	T	F	F	T	21	129
+R4	fcbb:bb02:101::/48	200	Level2	T	F	F	T	21	129
+R4	fcbb:bb02:102::/48	200	Level2	T	F	F	T	11	129
+R4	fcbb:bb01:102::/48	200	Level2	T	F	F	T	13	128
+R4	fcbb:bb01:103::/48	200	Level2	T	F	F	T	13	128
+R4	fcbb:bb01:101::/48	200	Level2	T	F	F	T	34	128
+R4	fcbb:bb01:104::/48	200	Level2	F	F	F	T	1	128
+R4	fcbb:bb01:109::/48	200	Level2	T	F	F	T	25	128
+R4	2001:0:104::1/128	200	Level2	F	F	T	F	0	0
+R4	fcbb:bb01:104::/48	100	Level2	F	F	F	T	1	128
+R4	fcbb:bb01:106::/48	100	Level2	T	F	F	T	13	128
+R4	fcbb:bb01:107::/48	100	Level2	T	F	F	T	13	128
+R4	fcbb:bb01:108::/48	100	Level2	T	F	F	T	25	128
+R4	fcbb:bb00:104::/48	100	Level2	F	F	F	T	1	0
+R4	fcbb:bb00:108::/48	100	Level2	T	F	F	T	21	0
+R4	fcbb:bb00:106::/48	100	Level2	T	F	F	T	11	0
+R4	fcbb:bb02:108::/48	100	Level2	T	F	F	T	21	129
+R4	fcbb:bb00:107::/48	100	Level2	T	F	F	T	11	0
+R4	fcbb:bb02:106::/48	100	Level2	T	F	F	T	11	129
+R4	fcbb:bb02:104::/48	100	Level2	F	F	F	T	1	129
+R6	fcbb:bb02:106::/48	200	Level2	F	F	F	T	1	129
+R6	fcbb:bb01:106::/48	200	Level2	F	F	F	T	1	128
+R6	fcbb:bb00:106::/48	200	Level2	F	F	F	T	1	0
+R6	2001:0:106::1/128	200	Level2	F	F	T	F	0	0
+R1	fcbb:bb03:101::/48	100	Level2	F	F	F	T	1	130
+R1	fcbb:bb01:101::/48	100	Level2	F	F	F	T	10	128
+R1	fcbb:bb00:101::/48	100	Level2	F	F	F	T	1	0
+R1	fcbb:bb02:101::/48	100	Level2	F	F	F	T	1	129
+R1	2001:0:101::1/128	100	Level2	F	F	T	F	0	0
+R7	fcbb:bb03:107::/48	200	Level2	F	F	F	T	1	130
+R7	fcbb:bb01:107::/48	200	Level2	F	F	F	T	1	128
+R7	fcbb:bb00:107::/48	200	Level2	F	F	F	T	1	0
+R7	2001:0:107::1/128	200	Level2	F	F	T	F	0	0
+R3	fcbb:bb01:103::/48	100	Level2	F	F	F	T	1	128
+R3	fcbb:bb03:103::/48	100	Level2	F	F	F	T	1	130
+R3	fcbb:bb00:103::/48	100	Level2	F	F	F	T	1	0
+R3	2001:0:103::1/128	100	Level2	F	F	T	F	0	0
+R3	fcbb:bb02:103::/48	100	Level2	F	F	F	T	1	129
+R9	fcbb:bb00:109::/48	100	Level2	F	F	F	T	1	0
+R9	fcbb:bb02:109::/48	100	Level2	F	F	F	T	1	129
+R9	fcbb:bb03:109::/48	100	Level2	F	F	F	T	1	130
+R9	fcbb:bb01:109::/48	100	Level2	F	F	F	T	1	128
+R9	2001:0:109::1/128	100	Level2	F	F	T	F	0	0
+R2	fcbb:bb02:102::/48	100	Level2	F	F	F	T	1	129
+R2	fcbb:bb01:102::/48	100	Level2	F	F	F	T	1	128
+R2	fcbb:bb00:102::/48	100	Level2	F	F	F	T	1	0
+R2	2001:0:102::1/128	100	Level2	F	F	T	F	0	0
+R2	fcbb:bb03:102::/48	100	Level2	F	F	F	T	1	130
+R8	fcbb:bb02:108::/48	200	Level2	F	F	F	T	1	129
+R8	fcbb:bb03:108::/48	200	Level2	F	F	F	T	1	130
+R8	fcbb:bb01:108::/48	200	Level2	F	F	F	T	1	128
+R8	fcbb:bb00:108::/48	200	Level2	F	F	F	T	1	0
+R8	2001:0:108::1/128	200	Level2	F	F	T	F	0	0
+R5	fcbb:bb00:109::/48	200	Level2	T	F	F	T	21	0
+R5	fcbb:bb00:102::/48	200	Level2	T	F	F	T	11	0
+R5	fcbb:bb00:103::/48	200	Level2	T	F	F	T	11	0
+R5	fcbb:bb00:105::/48	200	Level2	F	F	F	T	1	0
+R5	fcbb:bb01:103::/48	200	Level2	T	F	F	T	13	128
+R5	fcbb:bb01:101::/48	200	Level2	T	F	F	T	34	128
+R5	fcbb:bb00:101::/48	200	Level2	T	F	F	T	21	0
+R5	fcbb:bb01:102::/48	200	Level2	T	F	F	T	13	128
+R5	fcbb:bb03:109::/48	200	Level2	T	F	F	T	21	130
+R5	fcbb:bb01:105::/48	200	Level2	F	F	F	T	1	128
+R5	fcbb:bb03:105::/48	200	Level2	F	F	F	T	1	130
+R5	fcbb:bb01:109::/48	200	Level2	T	F	F	T	25	128
+R5	fcbb:bb03:103::/48	200	Level2	T	F	F	T	11	130
+R5	fcbb:bb03:101::/48	200	Level2	T	F	F	T	21	130
+R5	2001:0:105::1/128	200	Level2	F	F	T	F	0	0
+R5	fcbb:bb01:106::/48	100	Level2	T	F	F	T	13	128
+R5	fcbb:bb01:107::/48	100	Level2	T	F	F	T	13	128
+R5	fcbb:bb01:108::/48	100	Level2	T	F	F	T	25	128
+R5	fcbb:bb03:108::/48	100	Level2	T	F	F	T	21	130
+R5	fcbb:bb03:105::/48	100	Level2	F	F	F	T	1	130
+R5	fcbb:bb03:107::/48	100	Level2	T	F	F	T	11	130
+R5	fcbb:bb00:105::/48	100	Level2	F	F	F	T	1	0
+R5	fcbb:bb00:106::/48	100	Level2	T	F	F	T	11	0
+R5	fcbb:bb00:107::/48	100	Level2	T	F	F	T	11	0
+R5	fcbb:bb00:108::/48	100	Level2	T	F	F	T	21	0
+R5	fcbb:bb01:105::/48	100	Level2	F	F	F	T	1	128
+
+<Circuits>
+Name	NodeA	InterfaceA	NodeB	InterfaceB	Capacity	Delay	Distance	L1CircuitNodeA	L1CircuitPortA	L1CircuitNodeB	L1CircuitPortB	Protected	Active	Failed	CostInitial	CostPerPeriod	ParallelGroupName	LastTemplateUpdate	Tags
+	R7	TenGigE0/0/0/3	R6	TenGigE0/0/0/3								F	T	F	0.0	0.0			
+	R7	TenGigE0/0/0/2	R8	TenGigE0/0/0/1								F	T	F	0.0	0.0			
+	R3	TenGigE0/0/0/3	R2	TenGigE0/0/0/3								F	T	F	0.0	0.0			
+	R9	TenGigE0/0/0/1	R3	TenGigE0/0/0/4								F	T	F	0.0	0.0			
+	R2	TenGigE0/0/0/2	R5	TenGigE0/0/0/1								F	T	F	0.0	0.0			
+	R3	TenGigE0/0/0/1	R5	TenGigE0/0/0/0								F	T	F	0.0	0.0			
+	R3	TenGigE0/0/0/2	R4	TenGigE0/0/0/1								F	T	F	0.0	0.0			
+	R2	TenGigE0/0/0/0	R1	TenGigE0/0/0/0								F	T	F	0.0	0.0			
+	R6	TenGigE0/0/0/0	R4	TenGigE0/0/0/2								F	T	F	0.0	0.0			
+	R9	TenGigE0/0/0/0	R2	TenGigE0/0/0/4								F	T	F	0.0	0.0			
+	R7	TenGigE0/0/0/1	R4	TenGigE0/0/0/3								F	T	F	0.0	0.0			
+	R8	TenGigE0/0/0/0	R6	TenGigE0/0/0/2								F	T	F	0.0	0.0			
+	R4	Bundle-Ether45	R5	Bundle-Ether45								F	T	F	0.0	0.0			
+	R2	TenGigE0/0/0/1	R4	TenGigE0/0/0/0								F	T	F	0.0	0.0			
+	R1	TenGigE0/0/0/1	R3	TenGigE0/0/0/0								F	T	F	0.0	0.0			
+	R5	TenGigE0/0/0/3	R6	TenGigE0/0/0/1								F	T	F	0.0	0.0			
+	R5	TenGigE0/0/0/2	R7	TenGigE0/0/0/0								F	T	F	0.0	0.0			
+
+<IGPProcessProtocols>
+IGPProcessID	IGPProtocol
+100	isis
+200	isis
+
+<Interfaces>
+Node	Interface	IGPMetric	MetricISISLevel1	Capacity	PolicyGroup	TEMetric	TEEnabled	IPv6IGPMetric	IPv6TEMetric	ASLATEMetric	ASLADelay	SRv6ASLATEMetric	SRv6ASLADelay	ResvBW	ResvBWPercent	PCMinLinks	PCMinBW	FRREnabled	SRFRREnabled	Area	ISISLevel	IGPProcessID	Affinities	FlexAlgoAffinities	Description	UUID	LocalAddress	UnnumberedIndex	NetIntIndex	NetIntContainerIndex	NetIntType	NetIntAdminStatus	NetIntOperStatus	NetIntSubnet	EIGRPDelay	Delay	Tags	NetIntIGPProcessIDs
+R7	TenGigE0/0/0/3	10		10000.0	Default	11	T	10	11		12.0		12.0					T	T		Level2	200				d1c8ac97-01ae-4017-8127-8f4a9f285661										12.0		
+R6	TenGigE0/0/0/3	10		10000.0	Default	11	T	10	11		12.0		12.0					T	T		Level2	200				509e8810-777e-4570-a8be-f1fb4bf24ab9										12.0		
+R7	TenGigE0/0/0/2	10		10000.0	Default	11	T	10	11		12.0		12.0					T	T		Level2	200				b1ff8193-b5c3-4cfd-9cf9-ce780c31d1f7										12.0		
+R8	TenGigE0/0/0/1	10		10000.0	Default	11	T	10	11		12.0		12.0					T	T		Level2	200				a195fd9a-69e0-4bd1-b3ed-29158d6480f5										12.0		
+R3	TenGigE0/0/0/3	10		10000.0	Default	11	T	10	11	11	12.0	11	12.0					T	T		Level2	100				076de531-358f-4ef1-8b46-d1d475d9c87a										12.0		
+R2	TenGigE0/0/0/3	10		10000.0	Default	11	T	10	11	11	12.0	11	12.0					T	T		Level2	100				3c2a8b87-9bdf-4ad9-be8f-5be6a2938420										12.0		
+R9	TenGigE0/0/0/1	10		10000.0	Default	11	T	10	11		12.0		12.0					T	T		Level2	100				88fdb103-9a00-4515-a805-8c215adb7984										12.0		
+R3	TenGigE0/0/0/4	10		1000.0	Default	11	T	10	11	11	12.0	11	12.0					T	T		Level2	100				775b7d50-443d-4780-9a12-8ef3b5ee0c9d										12.0		
+R2	TenGigE0/0/0/2	10		10000.0	Default	11	T	10	11	11	12.0	11	12.0					T	T		Level2	100		11		21e33a79-e9f8-4091-9d3e-ef31f12e85ce										12.0		
+R5	TenGigE0/0/0/1	10		10000.0	Default	11	T	10	11		12.0		12.0					T	T		Level2	100		11		d706b242-434e-476e-9c56-7e21a58c7baf										12.0		
+R3	TenGigE0/0/0/1	10		10000.0	Default	11	T	10	11	11	12.0	11	12.0					T	T		Level2	100				4ffa9e0b-e772-4675-92c5-fd6bb7273afc										12.0		
+R5	TenGigE0/0/0/0	10		10000.0	Default	11	T	10	11		12.0		12.0					T	T		Level2	100				50edbc88-beb7-4633-a09a-959ba912a08a										12.0		
+R3	TenGigE0/0/0/2	10		10000.0	Default	11	T	10	11	11	12.0	11	12.0					T	T		Level2	100		10		b412a52e-797c-4f3c-b5c3-709d994d64a8										12.0		
+R4	TenGigE0/0/0/1	10		10000.0	Default	11	T	10	11		12.0		12.0					T	T		Level2	100		10		4729606e-7aa0-4558-8024-94cb96f6aeb0										12.0		
+R2	TenGigE0/0/0/0	10		1000.0	Default	11	T	10	11	11	12.0	11	12.0					T	T		Level2	100				904b6575-3a26-421a-a2d1-7aa7f89a0329										12.0		
+R1	TenGigE0/0/0/0	10		500.0	Default	11	T	10	11	23	12.0	11	12.0					T	T		Level2	100		0;2		fc1e3764-b444-4564-a39e-ad5ab42415ba										12.0		
+R6	TenGigE0/0/0/0	10		10000.0	Default	11	T	10	11		12.0		12.0					T	T		Level2	200				5b813a5a-f1e0-4a42-b856-4b83bdf37e93										12.0		
+R4	TenGigE0/0/0/2	10		10000.0	Default	11	T	10	11		12.0		12.0					T	T		Level2	200				1995ebdd-cc34-4d7c-8e67-da7686d86172										12.0		
+R9	TenGigE0/0/0/0	10		10000.0	Default	11	T	10	11		12.0		12.0					T	T		Level2	100				8e988b50-0f15-4636-a919-49fc9248389a										12.0		
+R2	TenGigE0/0/0/4	10		1000.0	Default	11	T	10	11	11	12.0	11	12.0					T	T		Level2	100				2cf067f4-7266-4235-b35c-a1e05a19fc72										12.0		
+R7	TenGigE0/0/0/1	10		10000.0	Default	11	T	10	11		12.0		12.0					T	T		Level2	200				f28be3ff-ef32-42ae-955d-cc27bb7d0a6c										12.0		
+R4	TenGigE0/0/0/3	10		10000.0	Default	11	T	10	11		12.0		12.0					T	T		Level2	200				273de932-cee5-455b-846c-5389e831dce0										12.0		
+R8	TenGigE0/0/0/0	10		10000.0	Default	11	T	10	11		12.0		12.0					T	T		Level2	200				40b95e65-ade6-47ef-8f0e-7940f5db777f										12.0		
+R6	TenGigE0/0/0/2	10		10000.0	Default	11	T	10	11		12.0		12.0					T	T		Level2	200				c69faad6-99e2-4464-b3c2-465321a79e83										12.0		
+R4	Bundle-Ether45	10		29999.999	Default	11	T	10	11		12.0		12.0					T	T		Level2	200				01a00fd4-7860-499d-9061-41e097864790										12.0		
+R5	Bundle-Ether45	10		29999.999	Default	11	T	10	11		12.0		12.0					T	T		Level2	200				4d5ea884-9ba8-4164-b60c-2bf59d5795af										12.0		
+R2	TenGigE0/0/0/1	10		10000.0	Default	11	T	10	11	11	12.0	11	12.0					T	T		Level2	100				d1bbf3dd-bd6f-4c25-87ac-9ed243da6486										12.0		
+R4	TenGigE0/0/0/0	10		10000.0	Default	11	T	10	11		12.0		12.0					T	T		Level2	100				02f502b9-ded5-4750-b159-e3c802b6700f										12.0		
+R1	TenGigE0/0/0/1	10		800.0	Default	11	T	10	11	11	12.0	11	12.0					T	T		Level2	100	4			0ad3eb10-5896-4f42-88ed-d7cfe9e8009d										12.0		
+R3	TenGigE0/0/0/0	10		500.0	Default	11	T	10	11	11	12.0	11	12.0					T	T		Level2	100				2433c2b7-e29d-4af5-882e-e5f321bcdb4f										12.0		
+R5	TenGigE0/0/0/3	10		10000.0	Default	11	T	10	11		12.0		12.0					T	T		Level2	200				22b2942e-8e68-42ed-a8b2-c6c1d97e2335										12.0		
+R6	TenGigE0/0/0/1	10		10000.0	Default	11	T	10	11		12.0		12.0					T	T		Level2	200				547da90a-1dda-4b76-a577-8aa5967fc2ac										12.0		
+R5	TenGigE0/0/0/2	10		3000.0	Default	11	T	10	11		12.0		12.0					T	T		Level2	200				ecc1d95b-e82a-4559-a319-7cf70583d4f8										12.0		
+R7	TenGigE0/0/0/0	10		3000.0	Default	11	T	10	11		12.0		12.0					T	T		Level2	200				ce0a8619-bccd-4cbf-a52b-708f1b017214										12.0		
+
+<InterfaceSIDs>
+Node	Interface	SID	Type	Protected	Persistent	ISISLevel	IPV6
+R7	TenGigE0/0/0/3	24000	ADJ	T	F	Level2	F
+R7	TenGigE0/0/0/3	24001	ADJ	F	F	Level2	F
+R6	TenGigE0/0/0/3	24004	ADJ	T	F	Level2	F
+R6	TenGigE0/0/0/3	24005	ADJ	F	F	Level2	F
+R7	TenGigE0/0/0/2	24006	ADJ	T	F	Level2	F
+R7	TenGigE0/0/0/2	24007	ADJ	F	F	Level2	F
+R8	TenGigE0/0/0/1	24001	ADJ	T	F	Level2	F
+R8	TenGigE0/0/0/1	24002	ADJ	F	F	Level2	F
+R3	TenGigE0/0/0/3	24007	ADJ	T	F	Level2	F
+R3	TenGigE0/0/0/3	24008	ADJ	F	F	Level2	F
+R2	TenGigE0/0/0/3	24000	ADJ	T	F	Level2	F
+R2	TenGigE0/0/0/3	24001	ADJ	F	F	Level2	F
+R9	TenGigE0/0/0/1	24002	ADJ	T	F	Level2	F
+R9	TenGigE0/0/0/1	24003	ADJ	F	F	Level2	F
+R3	TenGigE0/0/0/4	24005	ADJ	T	F	Level2	F
+R3	TenGigE0/0/0/4	24006	ADJ	F	F	Level2	F
+R2	TenGigE0/0/0/2	24002	ADJ	T	F	Level2	F
+R2	TenGigE0/0/0/2	24003	ADJ	F	F	Level2	F
+R5	TenGigE0/0/0/1	24008	ADJ	T	F	Level2	F
+R5	TenGigE0/0/0/1	24009	ADJ	F	F	Level2	F
+R3	TenGigE0/0/0/1	24003	ADJ	T	F	Level2	F
+R3	TenGigE0/0/0/1	24004	ADJ	F	F	Level2	F
+R5	TenGigE0/0/0/0	24006	ADJ	T	F	Level2	F
+R5	TenGigE0/0/0/0	24007	ADJ	F	F	Level2	F
+R3	TenGigE0/0/0/2	24001	ADJ	T	F	Level2	F
+R3	TenGigE0/0/0/2	24002	ADJ	F	F	Level2	F
+R4	TenGigE0/0/0/1	24006	ADJ	T	F	Level2	F
+R4	TenGigE0/0/0/1	24007	ADJ	F	F	Level2	F
+R2	TenGigE0/0/0/0	24008	ADJ	T	F	Level2	F
+R2	TenGigE0/0/0/0	24009	ADJ	F	F	Level2	F
+R1	TenGigE0/0/0/0	15900	ADJ	F	T	Level2	F
+R1	TenGigE0/0/0/0	24000	ADJ	T	F	Level2	F
+R1	TenGigE0/0/0/0	24001	ADJ	F	F	Level2	F
+R6	TenGigE0/0/0/0	24000	ADJ	T	F	Level2	F
+R6	TenGigE0/0/0/0	24001	ADJ	F	F	Level2	F
+R4	TenGigE0/0/0/2	24002	ADJ	T	F	Level2	F
+R4	TenGigE0/0/0/2	24003	ADJ	F	F	Level2	F
+R9	TenGigE0/0/0/0	24000	ADJ	T	F	Level2	F
+R9	TenGigE0/0/0/0	24001	ADJ	F	F	Level2	F
+R2	TenGigE0/0/0/4	24006	ADJ	T	F	Level2	F
+R2	TenGigE0/0/0/4	24007	ADJ	F	F	Level2	F
+R7	TenGigE0/0/0/1	24004	ADJ	T	F	Level2	F
+R7	TenGigE0/0/0/1	24005	ADJ	F	F	Level2	F
+R4	TenGigE0/0/0/3	24004	ADJ	T	F	Level2	F
+R4	TenGigE0/0/0/3	24005	ADJ	F	F	Level2	F
+R8	TenGigE0/0/0/0	24003	ADJ	T	F	Level2	F
+R8	TenGigE0/0/0/0	24004	ADJ	F	F	Level2	F
+R6	TenGigE0/0/0/2	24006	ADJ	T	F	Level2	F
+R6	TenGigE0/0/0/2	24007	ADJ	F	F	Level2	F
+R4	Bundle-Ether45	24000	ADJ	T	F	Level2	F
+R4	Bundle-Ether45	24001	ADJ	F	F	Level2	F
+R5	Bundle-Ether45	24000	ADJ	T	F	Level2	F
+R5	Bundle-Ether45	24001	ADJ	F	F	Level2	F
+R2	TenGigE0/0/0/1	24004	ADJ	T	F	Level2	F
+R2	TenGigE0/0/0/1	24005	ADJ	F	F	Level2	F
+R4	TenGigE0/0/0/0	24008	ADJ	T	F	Level2	F
+R4	TenGigE0/0/0/0	24009	ADJ	F	F	Level2	F
+R1	TenGigE0/0/0/1	24002	ADJ	T	F	Level2	F
+R1	TenGigE0/0/0/1	24003	ADJ	F	F	Level2	F
+R3	TenGigE0/0/0/0	24009	ADJ	T	F	Level2	F
+R3	TenGigE0/0/0/0	24010	ADJ	F	F	Level2	F
+R5	TenGigE0/0/0/3	24002	ADJ	T	F	Level2	F
+R5	TenGigE0/0/0/3	24003	ADJ	F	F	Level2	F
+R6	TenGigE0/0/0/1	24002	ADJ	T	F	Level2	F
+R6	TenGigE0/0/0/1	24003	ADJ	F	F	Level2	F
+R5	TenGigE0/0/0/2	24004	ADJ	T	F	Level2	F
+R5	TenGigE0/0/0/2	24005	ADJ	F	F	Level2	F
+R7	TenGigE0/0/0/0	24002	ADJ	T	F	Level2	F
+R7	TenGigE0/0/0/0	24003	ADJ	F	F	Level2	F
+
+<SRv6InterfaceSIDs>
+Node	Interface	SID	SRAlgorithm	Protected	ISISLevel
+R7	TenGigE0/0/0/3	fcbb:bb00:107:e000::/64	0	T	Level2
+R7	TenGigE0/0/0/3	fcbb:bb00:107:e001::/64	0	F	Level2
+R7	TenGigE0/0/0/3	fcbb:bb01:107:e000::/64	128	T	Level2
+R7	TenGigE0/0/0/3	fcbb:bb01:107:e001::/64	128	F	Level2
+R7	TenGigE0/0/0/3	fcbb:bb03:107:e000::/64	130	T	Level2
+R7	TenGigE0/0/0/3	fcbb:bb03:107:e001::/64	130	F	Level2
+R6	TenGigE0/0/0/3	fcbb:bb00:106:e004::/64	0	T	Level2
+R6	TenGigE0/0/0/3	fcbb:bb00:106:e005::/64	0	F	Level2
+R6	TenGigE0/0/0/3	fcbb:bb01:106:e005::/64	128	F	Level2
+R6	TenGigE0/0/0/3	fcbb:bb01:106:e004::/64	128	T	Level2
+R6	TenGigE0/0/0/3	fcbb:bb02:106:e004::/64	129	T	Level2
+R6	TenGigE0/0/0/3	fcbb:bb02:106:e005::/64	129	F	Level2
+R7	TenGigE0/0/0/2	fcbb:bb00:107:e007::/64	0	F	Level2
+R7	TenGigE0/0/0/2	fcbb:bb00:107:e006::/64	0	T	Level2
+R7	TenGigE0/0/0/2	fcbb:bb01:107:e006::/64	128	T	Level2
+R7	TenGigE0/0/0/2	fcbb:bb01:107:e007::/64	128	F	Level2
+R7	TenGigE0/0/0/2	fcbb:bb03:107:e006::/64	130	T	Level2
+R7	TenGigE0/0/0/2	fcbb:bb03:107:e007::/64	130	F	Level2
+R8	TenGigE0/0/0/1	fcbb:bb00:108:e001::/64	0	T	Level2
+R8	TenGigE0/0/0/1	fcbb:bb00:108:e002::/64	0	F	Level2
+R8	TenGigE0/0/0/1	fcbb:bb01:108:e001::/64	128	T	Level2
+R8	TenGigE0/0/0/1	fcbb:bb01:108:e002::/64	128	F	Level2
+R8	TenGigE0/0/0/1	fcbb:bb02:108:e001::/64	129	F	Level2
+R8	TenGigE0/0/0/1	fcbb:bb02:108:e000::/64	129	T	Level2
+R8	TenGigE0/0/0/1	fcbb:bb03:108:e000::/64	130	T	Level2
+R8	TenGigE0/0/0/1	fcbb:bb03:108:e001::/64	130	F	Level2
+R3	TenGigE0/0/0/3	fcbb:bb00:103:e006::/64	0	T	Level2
+R3	TenGigE0/0/0/3	fcbb:bb00:103:e007::/64	0	F	Level2
+R3	TenGigE0/0/0/3	fcbb:bb01:103:e006::/64	128	T	Level2
+R3	TenGigE0/0/0/3	fcbb:bb01:103:e007::/64	128	F	Level2
+R3	TenGigE0/0/0/3	fcbb:bb03:103:e006::/64	130	T	Level2
+R3	TenGigE0/0/0/3	fcbb:bb03:103:e007::/64	130	F	Level2
+R3	TenGigE0/0/0/3	fcbb:bb02:103:e002::/64	129	T	Level2
+R3	TenGigE0/0/0/3	fcbb:bb02:103:e003::/64	129	F	Level2
+R2	TenGigE0/0/0/3	fcbb:bb00:102:e000::/64	0	T	Level2
+R2	TenGigE0/0/0/3	fcbb:bb00:102:e001::/64	0	F	Level2
+R2	TenGigE0/0/0/3	fcbb:bb01:102:e001::/64	128	F	Level2
+R2	TenGigE0/0/0/3	fcbb:bb01:102:e000::/64	128	T	Level2
+R2	TenGigE0/0/0/3	fcbb:bb02:102:e000::/64	129	T	Level2
+R2	TenGigE0/0/0/3	fcbb:bb02:102:e001::/64	129	F	Level2
+R2	TenGigE0/0/0/3	fcbb:bb03:102:e002::/64	130	T	Level2
+R2	TenGigE0/0/0/3	fcbb:bb03:102:e003::/64	130	F	Level2
+R9	TenGigE0/0/0/1	fcbb:bb00:109:e002::/64	0	T	Level2
+R9	TenGigE0/0/0/1	fcbb:bb00:109:e003::/64	0	F	Level2
+R9	TenGigE0/0/0/1	fcbb:bb01:109:e002::/64	128	T	Level2
+R9	TenGigE0/0/0/1	fcbb:bb01:109:e003::/64	128	F	Level2
+R9	TenGigE0/0/0/1	fcbb:bb02:109:e002::/64	129	T	Level2
+R9	TenGigE0/0/0/1	fcbb:bb02:109:e003::/64	129	F	Level2
+R9	TenGigE0/0/0/1	fcbb:bb03:109:e002::/64	130	T	Level2
+R9	TenGigE0/0/0/1	fcbb:bb03:109:e003::/64	130	F	Level2
+R3	TenGigE0/0/0/4	fcbb:bb00:103:e004::/64	0	T	Level2
+R3	TenGigE0/0/0/4	fcbb:bb00:103:e005::/64	0	F	Level2
+R3	TenGigE0/0/0/4	fcbb:bb01:103:e004::/64	128	T	Level2
+R3	TenGigE0/0/0/4	fcbb:bb01:103:e005::/64	128	F	Level2
+R3	TenGigE0/0/0/4	fcbb:bb03:103:e004::/64	130	T	Level2
+R3	TenGigE0/0/0/4	fcbb:bb03:103:e005::/64	130	F	Level2
+R3	TenGigE0/0/0/4	fcbb:bb02:103:e008::/64	129	T	Level2
+R3	TenGigE0/0/0/4	fcbb:bb02:103:e009::/64	129	F	Level2
+R2	TenGigE0/0/0/2	fcbb:bb00:102:e002::/64	0	T	Level2
+R2	TenGigE0/0/0/2	fcbb:bb00:102:e003::/64	0	F	Level2
+R2	TenGigE0/0/0/2	fcbb:bb01:102:e002::/64	128	T	Level2
+R2	TenGigE0/0/0/2	fcbb:bb01:102:e003::/64	128	F	Level2
+R2	TenGigE0/0/0/2	fcbb:bb02:102:e003::/64	129	F	Level2
+R2	TenGigE0/0/0/2	fcbb:bb02:102:e002::/64	129	T	Level2
+R2	TenGigE0/0/0/2	fcbb:bb03:102:e006::/64	130	T	Level2
+R2	TenGigE0/0/0/2	fcbb:bb03:102:e007::/64	130	F	Level2
+R5	TenGigE0/0/0/1	fcbb:bb00:105:e008::/64	0	T	Level2
+R5	TenGigE0/0/0/1	fcbb:bb00:105:e009::/64	0	F	Level2
+R5	TenGigE0/0/0/1	fcbb:bb01:105:e009::/64	128	F	Level2
+R5	TenGigE0/0/0/1	fcbb:bb01:105:e008::/64	128	T	Level2
+R5	TenGigE0/0/0/1	fcbb:bb03:105:e008::/64	130	T	Level2
+R5	TenGigE0/0/0/1	fcbb:bb03:105:e009::/64	130	F	Level2
+R3	TenGigE0/0/0/1	fcbb:bb00:103:e002::/64	0	T	Level2
+R3	TenGigE0/0/0/1	fcbb:bb00:103:e003::/64	0	F	Level2
+R3	TenGigE0/0/0/1	fcbb:bb01:103:e002::/64	128	T	Level2
+R3	TenGigE0/0/0/1	fcbb:bb01:103:e003::/64	128	F	Level2
+R3	TenGigE0/0/0/1	fcbb:bb03:103:e002::/64	130	T	Level2
+R3	TenGigE0/0/0/1	fcbb:bb03:103:e003::/64	130	F	Level2
+R3	TenGigE0/0/0/1	fcbb:bb02:103:e007::/64	129	F	Level2
+R3	TenGigE0/0/0/1	fcbb:bb02:103:e006::/64	129	T	Level2
+R5	TenGigE0/0/0/0	fcbb:bb00:105:e006::/64	0	T	Level2
+R5	TenGigE0/0/0/0	fcbb:bb00:105:e007::/64	0	F	Level2
+R5	TenGigE0/0/0/0	fcbb:bb01:105:e007::/64	128	F	Level2
+R5	TenGigE0/0/0/0	fcbb:bb01:105:e006::/64	128	T	Level2
+R5	TenGigE0/0/0/0	fcbb:bb03:105:e007::/64	130	F	Level2
+R5	TenGigE0/0/0/0	fcbb:bb03:105:e006::/64	130	T	Level2
+R3	TenGigE0/0/0/2	fcbb:bb00:103:e001::/64	0	F	Level2
+R3	TenGigE0/0/0/2	fcbb:bb00:103:e000::/64	0	T	Level2
+R3	TenGigE0/0/0/2	fcbb:bb01:103:e000::/64	128	T	Level2
+R3	TenGigE0/0/0/2	fcbb:bb01:103:e001::/64	128	F	Level2
+R3	TenGigE0/0/0/2	fcbb:bb03:103:e000::/64	130	T	Level2
+R3	TenGigE0/0/0/2	fcbb:bb03:103:e001::/64	130	F	Level2
+R3	TenGigE0/0/0/2	fcbb:bb02:103:e004::/64	129	T	Level2
+R3	TenGigE0/0/0/2	fcbb:bb02:103:e005::/64	129	F	Level2
+R4	TenGigE0/0/0/1	fcbb:bb00:104:e006::/64	0	T	Level2
+R4	TenGigE0/0/0/1	fcbb:bb00:104:e007::/64	0	F	Level2
+R4	TenGigE0/0/0/1	fcbb:bb01:104:e006::/64	128	T	Level2
+R4	TenGigE0/0/0/1	fcbb:bb01:104:e007::/64	128	F	Level2
+R4	TenGigE0/0/0/1	fcbb:bb02:104:e006::/64	129	T	Level2
+R4	TenGigE0/0/0/1	fcbb:bb02:104:e007::/64	129	F	Level2
+R2	TenGigE0/0/0/0	fcbb:bb00:102:e008::/64	0	T	Level2
+R2	TenGigE0/0/0/0	fcbb:bb00:102:e009::/64	0	F	Level2
+R2	TenGigE0/0/0/0	fcbb:bb01:102:e008::/64	128	T	Level2
+R2	TenGigE0/0/0/0	fcbb:bb01:102:e009::/64	128	F	Level2
+R2	TenGigE0/0/0/0	fcbb:bb02:102:e008::/64	129	T	Level2
+R2	TenGigE0/0/0/0	fcbb:bb02:102:e009::/64	129	F	Level2
+R2	TenGigE0/0/0/0	fcbb:bb03:102:e000::/64	130	T	Level2
+R2	TenGigE0/0/0/0	fcbb:bb03:102:e001::/64	130	F	Level2
+R1	TenGigE0/0/0/0	fcbb:bb00:101:e001::/64	0	T	Level2
+R1	TenGigE0/0/0/0	fcbb:bb00:101:e002::/64	0	F	Level2
+R1	TenGigE0/0/0/0	fcbb:bb01:101:e002::/64	128	F	Level2
+R1	TenGigE0/0/0/0	fcbb:bb01:101:e001::/64	128	T	Level2
+R1	TenGigE0/0/0/0	fcbb:bb02:101:e001::/64	129	F	Level2
+R1	TenGigE0/0/0/0	fcbb:bb02:101:e000::/64	129	T	Level2
+R1	TenGigE0/0/0/0	fcbb:bb03:101:e000::/64	130	T	Level2
+R1	TenGigE0/0/0/0	fcbb:bb03:101:e001::/64	130	F	Level2
+R6	TenGigE0/0/0/0	fcbb:bb00:106:e000::/64	0	T	Level2
+R6	TenGigE0/0/0/0	fcbb:bb00:106:e001::/64	0	F	Level2
+R6	TenGigE0/0/0/0	fcbb:bb01:106:e000::/64	128	T	Level2
+R6	TenGigE0/0/0/0	fcbb:bb01:106:e001::/64	128	F	Level2
+R6	TenGigE0/0/0/0	fcbb:bb02:106:e000::/64	129	T	Level2
+R6	TenGigE0/0/0/0	fcbb:bb02:106:e001::/64	129	F	Level2
+R4	TenGigE0/0/0/2	fcbb:bb00:104:e002::/64	0	T	Level2
+R4	TenGigE0/0/0/2	fcbb:bb00:104:e003::/64	0	F	Level2
+R4	TenGigE0/0/0/2	fcbb:bb01:104:e002::/64	128	T	Level2
+R4	TenGigE0/0/0/2	fcbb:bb01:104:e003::/64	128	F	Level2
+R4	TenGigE0/0/0/2	fcbb:bb02:104:e003::/64	129	F	Level2
+R4	TenGigE0/0/0/2	fcbb:bb02:104:e002::/64	129	T	Level2
+R9	TenGigE0/0/0/0	fcbb:bb00:109:e000::/64	0	T	Level2
+R9	TenGigE0/0/0/0	fcbb:bb00:109:e001::/64	0	F	Level2
+R9	TenGigE0/0/0/0	fcbb:bb01:109:e001::/64	128	F	Level2
+R9	TenGigE0/0/0/0	fcbb:bb01:109:e000::/64	128	T	Level2
+R9	TenGigE0/0/0/0	fcbb:bb02:109:e000::/64	129	T	Level2
+R9	TenGigE0/0/0/0	fcbb:bb02:109:e001::/64	129	F	Level2
+R9	TenGigE0/0/0/0	fcbb:bb03:109:e000::/64	130	T	Level2
+R9	TenGigE0/0/0/0	fcbb:bb03:109:e001::/64	130	F	Level2
+R2	TenGigE0/0/0/4	fcbb:bb00:102:e006::/64	0	T	Level2
+R2	TenGigE0/0/0/4	fcbb:bb00:102:e007::/64	0	F	Level2
+R2	TenGigE0/0/0/4	fcbb:bb01:102:e006::/64	128	T	Level2
+R2	TenGigE0/0/0/4	fcbb:bb01:102:e007::/64	128	F	Level2
+R2	TenGigE0/0/0/4	fcbb:bb02:102:e006::/64	129	T	Level2
+R2	TenGigE0/0/0/4	fcbb:bb02:102:e007::/64	129	F	Level2
+R2	TenGigE0/0/0/4	fcbb:bb03:102:e008::/64	130	T	Level2
+R2	TenGigE0/0/0/4	fcbb:bb03:102:e009::/64	130	F	Level2
+R7	TenGigE0/0/0/1	fcbb:bb00:107:e004::/64	0	T	Level2
+R7	TenGigE0/0/0/1	fcbb:bb00:107:e005::/64	0	F	Level2
+R7	TenGigE0/0/0/1	fcbb:bb01:107:e005::/64	128	F	Level2
+R7	TenGigE0/0/0/1	fcbb:bb01:107:e004::/64	128	T	Level2
+R7	TenGigE0/0/0/1	fcbb:bb03:107:e004::/64	130	T	Level2
+R7	TenGigE0/0/0/1	fcbb:bb03:107:e005::/64	130	F	Level2
+R4	TenGigE0/0/0/3	fcbb:bb00:104:e004::/64	0	T	Level2
+R4	TenGigE0/0/0/3	fcbb:bb00:104:e005::/64	0	F	Level2
+R4	TenGigE0/0/0/3	fcbb:bb01:104:e005::/64	128	F	Level2
+R4	TenGigE0/0/0/3	fcbb:bb01:104:e004::/64	128	T	Level2
+R4	TenGigE0/0/0/3	fcbb:bb02:104:e004::/64	129	T	Level2
+R4	TenGigE0/0/0/3	fcbb:bb02:104:e005::/64	129	F	Level2
+R8	TenGigE0/0/0/0	fcbb:bb00:108:e003::/64	0	T	Level2
+R8	TenGigE0/0/0/0	fcbb:bb00:108:e004::/64	0	F	Level2
+R8	TenGigE0/0/0/0	fcbb:bb01:108:e004::/64	128	F	Level2
+R8	TenGigE0/0/0/0	fcbb:bb01:108:e003::/64	128	T	Level2
+R8	TenGigE0/0/0/0	fcbb:bb02:108:e003::/64	129	F	Level2
+R8	TenGigE0/0/0/0	fcbb:bb02:108:e002::/64	129	T	Level2
+R8	TenGigE0/0/0/0	fcbb:bb03:108:e002::/64	130	T	Level2
+R8	TenGigE0/0/0/0	fcbb:bb03:108:e003::/64	130	F	Level2
+R6	TenGigE0/0/0/2	fcbb:bb00:106:e006::/64	0	T	Level2
+R6	TenGigE0/0/0/2	fcbb:bb00:106:e007::/64	0	F	Level2
+R6	TenGigE0/0/0/2	fcbb:bb01:106:e007::/64	128	F	Level2
+R6	TenGigE0/0/0/2	fcbb:bb01:106:e006::/64	128	T	Level2
+R6	TenGigE0/0/0/2	fcbb:bb02:106:e006::/64	129	T	Level2
+R6	TenGigE0/0/0/2	fcbb:bb02:106:e007::/64	129	F	Level2
+R4	Bundle-Ether45	fcbb:bb00:104:e000::/64	0	T	Level2
+R4	Bundle-Ether45	fcbb:bb00:104:e001::/64	0	F	Level2
+R4	Bundle-Ether45	fcbb:bb01:104:e000::/64	128	T	Level2
+R4	Bundle-Ether45	fcbb:bb01:104:e001::/64	128	F	Level2
+R4	Bundle-Ether45	fcbb:bb02:104:e000::/64	129	T	Level2
+R4	Bundle-Ether45	fcbb:bb02:104:e001::/64	129	F	Level2
+R5	Bundle-Ether45	fcbb:bb00:105:e000::/64	0	T	Level2
+R5	Bundle-Ether45	fcbb:bb00:105:e001::/64	0	F	Level2
+R5	Bundle-Ether45	fcbb:bb01:105:e001::/64	128	F	Level2
+R5	Bundle-Ether45	fcbb:bb01:105:e000::/64	128	T	Level2
+R5	Bundle-Ether45	fcbb:bb03:105:e000::/64	130	T	Level2
+R5	Bundle-Ether45	fcbb:bb03:105:e001::/64	130	F	Level2
+R2	TenGigE0/0/0/1	fcbb:bb00:102:e005::/64	0	F	Level2
+R2	TenGigE0/0/0/1	fcbb:bb00:102:e004::/64	0	T	Level2
+R2	TenGigE0/0/0/1	fcbb:bb01:102:e004::/64	128	T	Level2
+R2	TenGigE0/0/0/1	fcbb:bb01:102:e005::/64	128	F	Level2
+R2	TenGigE0/0/0/1	fcbb:bb02:102:e005::/64	129	F	Level2
+R2	TenGigE0/0/0/1	fcbb:bb02:102:e004::/64	129	T	Level2
+R2	TenGigE0/0/0/1	fcbb:bb03:102:e004::/64	130	T	Level2
+R2	TenGigE0/0/0/1	fcbb:bb03:102:e005::/64	130	F	Level2
+R4	TenGigE0/0/0/0	fcbb:bb00:104:e008::/64	0	T	Level2
+R4	TenGigE0/0/0/0	fcbb:bb00:104:e009::/64	0	F	Level2
+R4	TenGigE0/0/0/0	fcbb:bb01:104:e009::/64	128	F	Level2
+R4	TenGigE0/0/0/0	fcbb:bb01:104:e008::/64	128	T	Level2
+R4	TenGigE0/0/0/0	fcbb:bb02:104:e009::/64	129	F	Level2
+R4	TenGigE0/0/0/0	fcbb:bb02:104:e008::/64	129	T	Level2
+R1	TenGigE0/0/0/1	fcbb:bb00:101:e003::/64	0	T	Level2
+R1	TenGigE0/0/0/1	fcbb:bb00:101:e004::/64	0	F	Level2
+R1	TenGigE0/0/0/1	fcbb:bb01:101:e004::/64	128	F	Level2
+R1	TenGigE0/0/0/1	fcbb:bb01:101:e003::/64	128	T	Level2
+R1	TenGigE0/0/0/1	fcbb:bb02:101:e002::/64	129	T	Level2
+R1	TenGigE0/0/0/1	fcbb:bb02:101:e003::/64	129	F	Level2
+R1	TenGigE0/0/0/1	fcbb:bb03:101:e002::/64	130	T	Level2
+R1	TenGigE0/0/0/1	fcbb:bb03:101:e003::/64	130	F	Level2
+R3	TenGigE0/0/0/0	fcbb:bb00:103:e008::/64	0	T	Level2
+R3	TenGigE0/0/0/0	fcbb:bb00:103:e009::/64	0	F	Level2
+R3	TenGigE0/0/0/0	fcbb:bb01:103:e008::/64	128	T	Level2
+R3	TenGigE0/0/0/0	fcbb:bb01:103:e009::/64	128	F	Level2
+R3	TenGigE0/0/0/0	fcbb:bb03:103:e008::/64	130	T	Level2
+R3	TenGigE0/0/0/0	fcbb:bb03:103:e009::/64	130	F	Level2
+R3	TenGigE0/0/0/0	fcbb:bb02:103:e001::/64	129	F	Level2
+R3	TenGigE0/0/0/0	fcbb:bb02:103:e000::/64	129	T	Level2
+R5	TenGigE0/0/0/3	fcbb:bb00:105:e002::/64	0	T	Level2
+R5	TenGigE0/0/0/3	fcbb:bb00:105:e003::/64	0	F	Level2
+R5	TenGigE0/0/0/3	fcbb:bb01:105:e002::/64	128	T	Level2
+R5	TenGigE0/0/0/3	fcbb:bb01:105:e003::/64	128	F	Level2
+R5	TenGigE0/0/0/3	fcbb:bb03:105:e003::/64	130	F	Level2
+R5	TenGigE0/0/0/3	fcbb:bb03:105:e002::/64	130	T	Level2
+R6	TenGigE0/0/0/1	fcbb:bb00:106:e002::/64	0	T	Level2
+R6	TenGigE0/0/0/1	fcbb:bb00:106:e003::/64	0	F	Level2
+R6	TenGigE0/0/0/1	fcbb:bb01:106:e002::/64	128	T	Level2
+R6	TenGigE0/0/0/1	fcbb:bb01:106:e003::/64	128	F	Level2
+R6	TenGigE0/0/0/1	fcbb:bb02:106:e003::/64	129	F	Level2
+R6	TenGigE0/0/0/1	fcbb:bb02:106:e002::/64	129	T	Level2
+R5	TenGigE0/0/0/2	fcbb:bb00:105:e004::/64	0	T	Level2
+R5	TenGigE0/0/0/2	fcbb:bb00:105:e005::/64	0	F	Level2
+R5	TenGigE0/0/0/2	fcbb:bb01:105:e004::/64	128	T	Level2
+R5	TenGigE0/0/0/2	fcbb:bb01:105:e005::/64	128	F	Level2
+R5	TenGigE0/0/0/2	fcbb:bb03:105:e005::/64	130	F	Level2
+R5	TenGigE0/0/0/2	fcbb:bb03:105:e004::/64	130	T	Level2
+R7	TenGigE0/0/0/0	fcbb:bb00:107:e002::/64	0	T	Level2
+R7	TenGigE0/0/0/0	fcbb:bb00:107:e003::/64	0	F	Level2
+R7	TenGigE0/0/0/0	fcbb:bb01:107:e003::/64	128	F	Level2
+R7	TenGigE0/0/0/0	fcbb:bb01:107:e002::/64	128	T	Level2
+R7	TenGigE0/0/0/0	fcbb:bb03:107:e003::/64	130	F	Level2
+R7	TenGigE0/0/0/0	fcbb:bb03:107:e002::/64	130	T	Level2
+
+<InterfaceAdjacencies>
+Node	Interface	Type	UUID	IGPMetric	TEMetric	ASLATEMetric	ASLADelay	Active
+R7	TenGigE0/0/0/3	ISIS_IPv4_L2	d1c8ac97-01ae-4017-8127-8f4a9f285661	10.0	11.0		12.0	T
+R7	TenGigE0/0/0/3	ISIS_IPv6_L2	dafada47-d114-48e4-aac4-4e2aedd6388f	10.0	11.0		12.0	T
+R6	TenGigE0/0/0/3	ISIS_IPv4_L2	509e8810-777e-4570-a8be-f1fb4bf24ab9	10.0	11.0		12.0	T
+R6	TenGigE0/0/0/3	ISIS_IPv6_L2	4aad0e82-60a1-4718-a040-5797a9632a69	10.0	11.0		12.0	T
+R7	TenGigE0/0/0/2	ISIS_IPv4_L2	b1ff8193-b5c3-4cfd-9cf9-ce780c31d1f7	10.0	11.0		12.0	T
+R7	TenGigE0/0/0/2	ISIS_IPv6_L2	01d50b1e-7f13-43a0-80b2-cee84c7e8b68	10.0	11.0		12.0	T
+R8	TenGigE0/0/0/1	ISIS_IPv4_L2	a195fd9a-69e0-4bd1-b3ed-29158d6480f5	10.0	11.0		12.0	T
+R8	TenGigE0/0/0/1	ISIS_IPv6_L2	46ef6261-d8bd-4f94-8822-75170208d543	10.0	11.0		12.0	T
+R3	TenGigE0/0/0/3	ISIS_IPv4_L2	076de531-358f-4ef1-8b46-d1d475d9c87a	10.0	11.0	11.0	12.0	T
+R3	TenGigE0/0/0/3	ISIS_IPv6_L2	d05f6e1d-36d8-42d5-8988-29d877c24dd6	10.0	11.0	11.0	12.0	T
+R2	TenGigE0/0/0/3	ISIS_IPv4_L2	3c2a8b87-9bdf-4ad9-be8f-5be6a2938420	10.0	11.0	11.0	12.0	T
+R2	TenGigE0/0/0/3	ISIS_IPv6_L2	c08db5c6-0d06-4ab5-9fe6-6c55dec98cb5	10.0	11.0	11.0	12.0	T
+R9	TenGigE0/0/0/1	ISIS_IPv4_L2	88fdb103-9a00-4515-a805-8c215adb7984	10.0	11.0		12.0	T
+R9	TenGigE0/0/0/1	ISIS_IPv6_L2	df376630-3b50-470e-aa45-c8774a9b863c	10.0	11.0		12.0	T
+R3	TenGigE0/0/0/4	ISIS_IPv4_L2	775b7d50-443d-4780-9a12-8ef3b5ee0c9d	10.0	11.0	11.0	12.0	T
+R3	TenGigE0/0/0/4	ISIS_IPv6_L2	1a465ca6-3cbc-4dc7-8932-215a0ddd0eb6	10.0	11.0	11.0	12.0	T
+R2	TenGigE0/0/0/2	ISIS_IPv4_L2	21e33a79-e9f8-4091-9d3e-ef31f12e85ce	10.0	11.0	11.0	12.0	T
+R2	TenGigE0/0/0/2	ISIS_IPv6_L2	dda315df-0890-4e71-883e-1bec0e9a77e9	10.0	11.0	11.0	12.0	T
+R5	TenGigE0/0/0/1	ISIS_IPv4_L2	d706b242-434e-476e-9c56-7e21a58c7baf	10.0	11.0		12.0	T
+R5	TenGigE0/0/0/1	ISIS_IPv6_L2	44384b31-943a-4ef2-97a0-35cc9c670740	10.0	11.0		12.0	T
+R3	TenGigE0/0/0/1	ISIS_IPv4_L2	4ffa9e0b-e772-4675-92c5-fd6bb7273afc	10.0	11.0	11.0	12.0	T
+R3	TenGigE0/0/0/1	ISIS_IPv6_L2	c8f47644-40f9-4773-a1bf-65f777d602c0	10.0	11.0	11.0	12.0	T
+R5	TenGigE0/0/0/0	ISIS_IPv4_L2	50edbc88-beb7-4633-a09a-959ba912a08a	10.0	11.0		12.0	T
+R5	TenGigE0/0/0/0	ISIS_IPv6_L2	8ea113f5-2e40-48d5-af20-52c5ca55cd8d	10.0	11.0		12.0	T
+R3	TenGigE0/0/0/2	ISIS_IPv4_L2	b412a52e-797c-4f3c-b5c3-709d994d64a8	10.0	11.0	11.0	12.0	T
+R3	TenGigE0/0/0/2	ISIS_IPv6_L2	ec57a278-3134-40d5-a370-0aed10cd3948	10.0	11.0	11.0	12.0	T
+R4	TenGigE0/0/0/1	ISIS_IPv4_L2	4729606e-7aa0-4558-8024-94cb96f6aeb0	10.0	11.0		12.0	T
+R4	TenGigE0/0/0/1	ISIS_IPv6_L2	2552865b-0038-4b27-8bf1-b61daca66a33	10.0	11.0		12.0	T
+R2	TenGigE0/0/0/0	ISIS_IPv4_L2	904b6575-3a26-421a-a2d1-7aa7f89a0329	10.0	11.0	11.0	12.0	T
+R2	TenGigE0/0/0/0	ISIS_IPv6_L2	bdb0e86b-9b15-4aab-9052-2bf84ad24e89	10.0	11.0	11.0	12.0	T
+R1	TenGigE0/0/0/0	ISIS_IPv4_L2	fc1e3764-b444-4564-a39e-ad5ab42415ba	10.0	11.0	23.0	12.0	T
+R1	TenGigE0/0/0/0	ISIS_IPv6_L2	d4380b04-6d99-4c2b-8717-2ed0afc108f6	10.0	11.0	11.0	12.0	T
+R6	TenGigE0/0/0/0	ISIS_IPv4_L2	5b813a5a-f1e0-4a42-b856-4b83bdf37e93	10.0	11.0		12.0	T
+R6	TenGigE0/0/0/0	ISIS_IPv6_L2	5e708680-6d6b-4234-8818-04cf7ad1d44c	10.0	11.0		12.0	T
+R4	TenGigE0/0/0/2	ISIS_IPv4_L2	1995ebdd-cc34-4d7c-8e67-da7686d86172	10.0	11.0		12.0	T
+R4	TenGigE0/0/0/2	ISIS_IPv6_L2	a7a26100-9071-42b3-888f-988239d99326	10.0	11.0		12.0	T
+R9	TenGigE0/0/0/0	ISIS_IPv4_L2	8e988b50-0f15-4636-a919-49fc9248389a	10.0	11.0		12.0	T
+R9	TenGigE0/0/0/0	ISIS_IPv6_L2	7c1fa0e1-b7ca-4353-af54-fe9f5dd41299	10.0	11.0		12.0	T
+R2	TenGigE0/0/0/4	ISIS_IPv4_L2	2cf067f4-7266-4235-b35c-a1e05a19fc72	10.0	11.0	11.0	12.0	T
+R2	TenGigE0/0/0/4	ISIS_IPv6_L2	fea55439-8022-48f3-ae3b-cf84ca5ea057	10.0	11.0	11.0	12.0	T
+R7	TenGigE0/0/0/1	ISIS_IPv4_L2	f28be3ff-ef32-42ae-955d-cc27bb7d0a6c	10.0	11.0		12.0	T
+R7	TenGigE0/0/0/1	ISIS_IPv6_L2	29d18b30-5f11-4447-9a2f-a91597def2b2	10.0	11.0		12.0	T
+R4	TenGigE0/0/0/3	ISIS_IPv4_L2	273de932-cee5-455b-846c-5389e831dce0	10.0	11.0		12.0	T
+R4	TenGigE0/0/0/3	ISIS_IPv6_L2	cf1bb9ae-d5d1-4b58-bf75-fb2343c53868	10.0	11.0		12.0	T
+R8	TenGigE0/0/0/0	ISIS_IPv4_L2	40b95e65-ade6-47ef-8f0e-7940f5db777f	10.0	11.0		12.0	T
+R8	TenGigE0/0/0/0	ISIS_IPv6_L2	bfbc041d-cdc6-47c3-a5ee-02ae44cfa49f	10.0	11.0		12.0	T
+R6	TenGigE0/0/0/2	ISIS_IPv4_L2	c69faad6-99e2-4464-b3c2-465321a79e83	10.0	11.0		12.0	T
+R6	TenGigE0/0/0/2	ISIS_IPv6_L2	a79d7047-8b1b-415e-bc3b-efb58bb3e6ef	10.0	11.0		12.0	T
+R4	Bundle-Ether45	ISIS_IPv4_L2	01a00fd4-7860-499d-9061-41e097864790	10.0	11.0		12.0	T
+R4	Bundle-Ether45	ISIS_IPv6_L2	6985929b-058c-48a0-bbed-9c54146b0ef6	10.0	11.0		12.0	T
+R5	Bundle-Ether45	ISIS_IPv4_L2	4d5ea884-9ba8-4164-b60c-2bf59d5795af	10.0	11.0		12.0	T
+R5	Bundle-Ether45	ISIS_IPv6_L2	afd1aff4-5848-482d-b680-dab8501d314a	10.0	11.0		12.0	T
+R2	TenGigE0/0/0/1	ISIS_IPv4_L2	d1bbf3dd-bd6f-4c25-87ac-9ed243da6486	10.0	11.0	11.0	12.0	T
+R2	TenGigE0/0/0/1	ISIS_IPv6_L2	f4907294-3d06-4e5a-8192-7f94109b0e69	10.0	11.0	11.0	12.0	T
+R4	TenGigE0/0/0/0	ISIS_IPv4_L2	02f502b9-ded5-4750-b159-e3c802b6700f	10.0	11.0		12.0	T
+R4	TenGigE0/0/0/0	ISIS_IPv6_L2	e34a2376-eeed-4916-989c-b778b713dda8	10.0	11.0		12.0	T
+R1	TenGigE0/0/0/1	ISIS_IPv4_L2	0ad3eb10-5896-4f42-88ed-d7cfe9e8009d	10.0	11.0	11.0	12.0	T
+R1	TenGigE0/0/0/1	ISIS_IPv6_L2	586e30df-a7d7-4540-a128-663db6b91b3a	10.0	11.0	11.0	12.0	T
+R3	TenGigE0/0/0/0	ISIS_IPv4_L2	2433c2b7-e29d-4af5-882e-e5f321bcdb4f	10.0	11.0	11.0	12.0	T
+R3	TenGigE0/0/0/0	ISIS_IPv6_L2	f7c830c0-5c4c-4e4d-8bb4-7685b975a008	10.0	11.0	11.0	12.0	T
+R5	TenGigE0/0/0/3	ISIS_IPv4_L2	22b2942e-8e68-42ed-a8b2-c6c1d97e2335	10.0	11.0		12.0	T
+R5	TenGigE0/0/0/3	ISIS_IPv6_L2	bb77cfce-77e7-4dba-a6df-86f1ec4fdb2a	10.0	11.0		12.0	T
+R6	TenGigE0/0/0/1	ISIS_IPv4_L2	547da90a-1dda-4b76-a577-8aa5967fc2ac	10.0	11.0		12.0	T
+R6	TenGigE0/0/0/1	ISIS_IPv6_L2	420c3fa9-5383-4262-a820-7e248032785c	10.0	11.0		12.0	T
+R5	TenGigE0/0/0/2	ISIS_IPv4_L2	ecc1d95b-e82a-4559-a319-7cf70583d4f8	10.0	11.0		12.0	T
+R5	TenGigE0/0/0/2	ISIS_IPv6_L2	f262364c-a0bc-4328-bb14-afeec4303d42	10.0	11.0		12.0	T
+R7	TenGigE0/0/0/0	ISIS_IPv4_L2	ce0a8619-bccd-4cbf-a52b-708f1b017214	10.0	11.0		12.0	T
+R7	TenGigE0/0/0/0	ISIS_IPv6_L2	c21d46e5-bb9e-49c1-af92-e606bc528ec1	10.0	11.0		12.0	T
+
+<FlexAlgorithms>
+SRAlgorithm	IGPProcessID	OSPFArea	ISISLevel	MetricType	IncludeAll	IncludeAny	ExcludeAll
+128	100			delay			
+128	200			delay			
+129	100			igp			10
+129	200			igp			
+130	100			igp			11
+130	200			igp			
+140	100			te		0;2	
+141	100			igp			
+
+<CircuitStyleSRPolicies>
+NodeA	NodeAIP	NodeB	NodeBIP	Color	Tags
+R8	1.1.1.108	R3	1.1.1.103	515	
+
+<LSPs>
+Name	Source	SourceIP	Destination	DestinationIP	NetIntDestination	SetupBW	SetupPri	HoldPri	Active	Private	Topology	Class	P2MPLSP	SID	Include	IncludeAny	Exclude	Loadshare	HopLimit	ActivePath	MetricType	Metric	Type	FRREnabled	FRRInterface	NetIntFRRInterface	PolicyColor	AssociationID	SourceAddress	GlobalID	SRLGDisjointness	CoRouted	Description	UUID	DisjointGroup	DisjointPriority	PCEDelegated	DelegatedPCEAddress	Autobandwidth	TEMetricDisabled	Tags	IncludeAnyDemandsTags	NetIntType	NetIntIndex	NetIntAdminStatus	NetIntOperStatus	NetIntActivePath	NetIntLastPathChange	NetIntTunnelInterfaceId	NetIntTunnelName
+srte_c_1001_ep_1.1.1.108	R1	1.1.1.101	R8	1.1.1.108			7	7	T	F		Default		24011				1.0		1	NonTrafficSteering		SRv4	T			1001				F			397cdf3a-ba9d-4632-9875-e5f612b7e743					F	F										
+srte_c_20_ep_1.1.1.103	R1	1.1.1.101	R3	1.1.1.103			7	7	T	F		Default		24013			4	1.0		1	NonTrafficSteering		SRv4	T			20				F			e93f0bff-3ae9-4941-a53c-9b54728c29b3					F	F										
+srte_c_21_ep_1.1.1.103	R1	1.1.1.101	R3	1.1.1.103			7	7	T	F		Default		24014				1.0		1	NonTrafficSteering		SRv4	T			21				F			3e86c367-bac3-44d8-8d15-36183991dc21					F	F										
+srte_c_22_ep_1.1.1.103	R1	1.1.1.101	R3	1.1.1.103			7	7	T	F		Default		24015			4	1.0		1	NonTrafficSteering		SRv4	T			22				F			1633837f-62a7-45a1-a514-7dbeb3fd91c0					F	F										
+srte_c_100_ep_1.1.1.108	R1	1.1.1.101	R8	1.1.1.108			7	7	F	F		Default						1.0		1	NonTrafficSteering		SRv4	T			100				F			e4674c60-f788-43c9-9b12-8f8400a2d725					F	F										
+srte_c_20_ep_2001:0:109::1	R1	2001:0:101::1	R9	2001:0:109::1			7	7	T	F		Default		fcbb:bb00:101:e005::				1.0		1	NonTrafficSteering		SRv6	T			20				F			0780a172-75d9-4cf5-9d0c-b32cd3bbb518					F	F										
+srte_c_515_ep_1.1.1.108	R3	1.1.1.103	R8	1.1.1.108			7	7	F	F		Default						1.0		1	NonTrafficSteering		SRv4	T			515				F			30a01aa6-8520-48d5-944a-71af9b83bb91	10_node				F	F										
+srte_c_515_ep_1.1.1.103	R8	1.1.1.108	R3	1.1.1.103			7	7	F	F		Default						1.0		1	NonTrafficSteering		SRv4	T			515				F			3dfb58da-6ab6-43a6-8ce9-93d5f3919930	11_node				F	F										
+
+<LSPPaths>
+LSP	Source	PathName	SetupBW	PathOption	Preference	SetupPri	HoldPri	UUID	Include	IncludeAny	Exclude	HopLimit	Standby	PCEDelegated	Active	Tags	NetIntPathType	ProtocolOrigin	SRCandidatePathName	MetricType	Dynamic	ProtectedBy	NetIntTunnelName
+srte_c_1001_ep_1.1.1.108	R1			1	1			54a081f2-184a-4312-a6d0-8371e85ccfd2							T				no-lite	Delay	F		
+srte_c_20_ep_1.1.1.103	R1			1	100			9d4b1eb1-5bf0-4b25-9028-e0e48b36fee4			4				T				pol-test	Delay	F		
+srte_c_21_ep_1.1.1.103	R1			1	100			13e9f761-852e-40ad-86a4-255c7684bb44							T				pol-test-2	TE Metric	F		
+srte_c_22_ep_1.1.1.103	R1			1	100			dc7b9b64-98c6-47aa-aa1b-ed0a5072e3c2			4				T				pol-test-3	TE Metric	F		
+srte_c_100_ep_1.1.1.108	R1			1	200			aaa8553b-2bdb-42e1-8e75-84f564751d3e							F				bgp_c_100_ep_1.1.1.108_discr_200	Delay	F		
+srte_c_100_ep_1.1.1.108	R1			2	100			95eefcee-903c-491f-ae14-27a8e6985024							F				bgp_c_100_ep_1.1.1.108_discr_100	Delay	F		
+srte_c_20_ep_2001:0:109::1	R1			1	100			6c90d877-a426-4140-b4b3-124ef6bb9a08							T				srv6-sample-pol	TE Metric	F		
+srte_c_515_ep_1.1.1.108	R3			1	100			94ca5c97-a729-43a8-8746-3c309a9e515f							F				srte_c_515_ep_1.1.1.108	IGP Metric	F		
+srte_c_515_ep_1.1.1.108	R3			2	50			cc3f08db-218d-43aa-af9c-7ce132a1050f							F				srte_c_515_ep_1.1.1.108	IGP Metric	F		
+srte_c_515_ep_1.1.1.103	R8			1	100			8d3bebf5-b4b5-4ea5-940e-fe4ca89f9057							F				srte_c_515_ep_1.1.1.103	IGP Metric	F		
+srte_c_515_ep_1.1.1.103	R8			2	50			9751983d-cc0b-4a86-a3c4-a94dc9709210							F				srte_c_515_ep_1.1.1.103	IGP Metric	F		
+
+<LSPPathWeightedSegmentLists>
+LSP	Source	PathOption	SLName	Weight
+srte_c_1001_ep_1.1.1.108	R1	1	54a081f2-184a-4312-a6d0-8371e85ccfd2	1.0
+srte_c_20_ep_1.1.1.103	R1	1	9d4b1eb1-5bf0-4b25-9028-e0e48b36fee4	1.0
+srte_c_21_ep_1.1.1.103	R1	1	13e9f761-852e-40ad-86a4-255c7684bb44	1.0
+srte_c_22_ep_1.1.1.103	R1	1	dc7b9b64-98c6-47aa-aa1b-ed0a5072e3c2	1.0
+srte_c_100_ep_1.1.1.108	R1	1	aaa8553b-2bdb-42e1-8e75-84f564751d3e	1.0
+srte_c_100_ep_1.1.1.108	R1	2	95eefcee-903c-491f-ae14-27a8e6985024	1.0
+srte_c_20_ep_2001:0:109::1	R1	1	6c90d877-a426-4140-b4b3-124ef6bb9a08	1.0
+srte_c_515_ep_1.1.1.108	R3	1	94ca5c97-a729-43a8-8746-3c309a9e515f	1.0
+srte_c_515_ep_1.1.1.108	R3	2	cc3f08db-218d-43aa-af9c-7ce132a1050f	1.0
+srte_c_515_ep_1.1.1.103	R8	1	8d3bebf5-b4b5-4ea5-940e-fe4ca89f9057	1.0
+srte_c_515_ep_1.1.1.103	R8	2	9751983d-cc0b-4a86-a3c4-a94dc9709210	1.0
+
+<SegmentLists>
+Source	Name
+R1	54a081f2-184a-4312-a6d0-8371e85ccfd2
+R1	9d4b1eb1-5bf0-4b25-9028-e0e48b36fee4
+R1	13e9f761-852e-40ad-86a4-255c7684bb44
+R1	dc7b9b64-98c6-47aa-aa1b-ed0a5072e3c2
+R1	aaa8553b-2bdb-42e1-8e75-84f564751d3e
+R1	95eefcee-903c-491f-ae14-27a8e6985024
+R1	6c90d877-a426-4140-b4b3-124ef6bb9a08
+R3	94ca5c97-a729-43a8-8746-3c309a9e515f
+R3	cc3f08db-218d-43aa-af9c-7ce132a1050f
+R8	8d3bebf5-b4b5-4ea5-940e-fe4ca89f9057
+R8	9751983d-cc0b-4a86-a3c4-a94dc9709210
+
+<SegmentListHops>
+Source	Name	Step	SegmentNode	SegmentInterface	SegmentLSP	SegmentAnycastGroup	Type	SID	SRv6SID	NetIntHop
+R1	9d4b1eb1-5bf0-4b25-9028-e0e48b36fee4	1	R2				Node	100102		
+R1	9d4b1eb1-5bf0-4b25-9028-e0e48b36fee4	2	R3				Node	100103		
+R1	13e9f761-852e-40ad-86a4-255c7684bb44	1	R2				Node	100102		
+R1	13e9f761-852e-40ad-86a4-255c7684bb44	2	R3				Node	100103		
+R1	dc7b9b64-98c6-47aa-aa1b-ed0a5072e3c2	1	R2				Node	100102		
+R1	dc7b9b64-98c6-47aa-aa1b-ed0a5072e3c2	2	R3				Node	100103		
+R1	95eefcee-903c-491f-ae14-27a8e6985024	1	R4				Node	128104		
+R1	6c90d877-a426-4140-b4b3-124ef6bb9a08	1	R9				Node		fcbb:bb00:109::/48	
+
+<ServiceClasses>
+Name
+Default
+
+<Demands>
+Name	Source	Destination	ServiceClass	Domain	Active	Reroutable	RequireLSP	PrivateLSPName	PrivateLSPSource	Topology	LatencyBound	Tags
+''	R5	ipv6pfx{fcbb:bb03:101::/48}	Default	100	T	T	F					
+''	R9	ipv6pfx{fcbb:bb03:101::/48}	Default	100	T	T	F					
+''	R5	ipv6pfx{fcbb:bb03:109::/48}	Default	100	T	T	F					
+''	R1	ipv6pfx{fcbb:bb03:109::/48}	Default	100	T	T	F					
+''	R4	ipv6pfx{fcbb:bb02:101::/48}	Default	100	T	T	F					
+''	R9	ipv6pfx{fcbb:bb02:101::/48}	Default	100	T	T	F					
+''	R1	ipv6pfx{fcbb:bb02:108::/48}	Default	100	T	T	F					
+''	R9	ipv6pfx{fcbb:bb02:108::/48}	Default	100	T	T	F					
+''	R4	ipv6pfx{fcbb:bb02:109::/48}	Default	100	T	T	F					
+''	R1	ipv6pfx{fcbb:bb02:109::/48}	Default	100	T	T	F					
+''	R1	ipv6pfx{fcbb:bb03:108::/48}	Default	100	T	T	F					
+''	R9	ipv6pfx{fcbb:bb03:108::/48}	Default	100	T	T	F					
+''	R5	ipv6pfx{fcbb:bb03:108::/48}	Default	200	T	T	F					
+''	R8	ipv6pfx{fcbb:bb02:101::/48}	Default	200	T	T	F					
+''	R4	ipv6pfx{fcbb:bb02:108::/48}	Default	200	T	T	F					
+''	R8	ipv6pfx{fcbb:bb02:109::/48}	Default	200	T	T	F					
+''	R8	ipv6pfx{fcbb:bb03:101::/48}	Default	200	T	T	F					
+''	R8	ipv6pfx{fcbb:bb03:109::/48}	Default	200	T	T	F					
+
+<TrafficLevels>
+Name
+Default
+
+<DemandTraffic>
+Name	Source	Destination	ServiceClass	TrafficLevel	Traffic	GrowthPercent
+''	R5	ipv6pfx{fcbb:bb03:101::/48}	Default	Default	97.442	
+''	R9	ipv6pfx{fcbb:bb03:101::/48}	Default	Default	97.765	
+''	R5	ipv6pfx{fcbb:bb03:109::/48}	Default	Default	97.441	
+''	R1	ipv6pfx{fcbb:bb03:109::/48}	Default	Default	97.442	
+''	R4	ipv6pfx{fcbb:bb02:101::/48}	Default	Default	97.767	
+''	R9	ipv6pfx{fcbb:bb02:101::/48}	Default	Default	97.765	
+''	R1	ipv6pfx{fcbb:bb02:108::/48}	Default	Default	97.442	
+''	R9	ipv6pfx{fcbb:bb02:108::/48}	Default	Default	97.765	
+''	R4	ipv6pfx{fcbb:bb02:109::/48}	Default	Default	97.767	
+''	R1	ipv6pfx{fcbb:bb02:109::/48}	Default	Default	97.442	
+''	R1	ipv6pfx{fcbb:bb03:108::/48}	Default	Default	97.442	
+''	R9	ipv6pfx{fcbb:bb03:108::/48}	Default	Default	97.765	
+''	R5	ipv6pfx{fcbb:bb03:108::/48}	Default	Default	194.884	
+''	R8	ipv6pfx{fcbb:bb02:101::/48}	Default	Default	97.442	
+''	R4	ipv6pfx{fcbb:bb02:108::/48}	Default	Default	195.534	
+''	R8	ipv6pfx{fcbb:bb02:109::/48}	Default	Default	97.442	
+''	R8	ipv6pfx{fcbb:bb03:101::/48}	Default	Default	97.442	
+''	R8	ipv6pfx{fcbb:bb03:109::/48}	Default	Default	97.443	
+
+<InterfaceTraffic>
+Node	Interface	TrafficLevel	Queue	TraffMeas	GrowthPercent
+R7	TenGigE0/0/0/3	Default		0.002	
+R6	TenGigE0/0/0/3	Default		0.002	
+R7	TenGigE0/0/0/2	Default		200.94	
+R8	TenGigE0/0/0/1	Default		200.273	
+R3	TenGigE0/0/0/3	Default		0.002	
+R2	TenGigE0/0/0/3	Default		0.002	
+R9	TenGigE0/0/0/1	Default		100.473	
+R3	TenGigE0/0/0/4	Default		300.407	
+R2	TenGigE0/0/0/2	Default		0.002	
+R5	TenGigE0/0/0/1	Default		0.002	
+R3	TenGigE0/0/0/1	Default		200.272	
+R5	TenGigE0/0/0/0	Default		200.271	
+R3	TenGigE0/0/0/2	Default		0.002	
+R4	TenGigE0/0/0/1	Default		0.002	
+R2	TenGigE0/0/0/0	Default		301.411	
+R1	TenGigE0/0/0/0	Default		100.443	
+R6	TenGigE0/0/0/0	Default		200.271	
+R4	TenGigE0/0/0/2	Default		200.272	
+R9	TenGigE0/0/0/0	Default		301.41	
+R2	TenGigE0/0/0/4	Default		100.47	
+R7	TenGigE0/0/0/1	Default		0.002	
+R4	TenGigE0/0/0/3	Default		0.002	
+R8	TenGigE0/0/0/0	Default		200.272	
+R6	TenGigE0/0/0/2	Default		200.28	
+R4	Bundle-Ether45	Default		0.007	
+R5	Bundle-Ether45	Default		0.007	
+R2	TenGigE0/0/0/1	Default		200.937	
+R4	TenGigE0/0/0/0	Default		200.269	
+R1	TenGigE0/0/0/1	Default		301.325	
+R3	TenGigE0/0/0/0	Default		100.136	
+R5	TenGigE0/0/0/3	Default		0.002	
+R6	TenGigE0/0/0/1	Default		0.002	
+R5	TenGigE0/0/0/2	Default		200.27	
+R7	TenGigE0/0/0/0	Default		200.94	
+
+<InterfaceIPAddresses>
+Node	Interface	IPv4Address	IPv4PrefixLength	IPv6Address	IPv6PrefixLength
+R7	TenGigE0/0/0/3	20.6.7.7			
+R7	TenGigE0/0/0/3			2001:20:6:7::7	
+R6	TenGigE0/0/0/3	20.6.7.6			
+R6	TenGigE0/0/0/3			2001:20:6:7::6	
+R7	TenGigE0/0/0/2	20.7.8.7			
+R7	TenGigE0/0/0/2			2001:20:7:8::7	
+R8	TenGigE0/0/0/1	20.7.8.8			
+R8	TenGigE0/0/0/1			2001:20:7:8::8	
+R3	TenGigE0/0/0/3	20.2.3.3			
+R3	TenGigE0/0/0/3			2001:20:2:3::3	
+R2	TenGigE0/0/0/3	20.2.3.2			
+R2	TenGigE0/0/0/3			2001:20:2:3::2	
+R9	TenGigE0/0/0/1	20.3.9.9			
+R9	TenGigE0/0/0/1			2001:20:3:9::9	
+R3	TenGigE0/0/0/4	20.3.9.3			
+R3	TenGigE0/0/0/4			2001:20:3:9::3	
+R2	TenGigE0/0/0/2	20.2.5.2			
+R2	TenGigE0/0/0/2			2001:20:2:5::2	
+R5	TenGigE0/0/0/1	20.2.5.5			
+R5	TenGigE0/0/0/1			2001:20:2:5::5	
+R3	TenGigE0/0/0/1	20.3.5.3			
+R3	TenGigE0/0/0/1			2001:20:3:5::3	
+R5	TenGigE0/0/0/0	20.3.5.5			
+R5	TenGigE0/0/0/0			2001:20:3:5::5	
+R3	TenGigE0/0/0/2	20.3.4.3			
+R3	TenGigE0/0/0/2			2001:20:3:4::3	
+R4	TenGigE0/0/0/1	20.3.4.4			
+R4	TenGigE0/0/0/1			2001:20:3:4::4	
+R2	TenGigE0/0/0/0	20.1.2.2			
+R2	TenGigE0/0/0/0			2001:20:1:2::2	
+R1	TenGigE0/0/0/0	20.1.2.1			
+R1	TenGigE0/0/0/0			2001:20:1:2::1	
+R6	TenGigE0/0/0/0	20.4.6.6			
+R6	TenGigE0/0/0/0			2001:20:4:6::6	
+R4	TenGigE0/0/0/2	20.4.6.4			
+R4	TenGigE0/0/0/2			2001:20:4:6::4	
+R9	TenGigE0/0/0/0	20.2.9.9			
+R9	TenGigE0/0/0/0			2001:20:2:9::9	
+R2	TenGigE0/0/0/4	20.2.9.2			
+R2	TenGigE0/0/0/4			2001:20:2:9::2	
+R7	TenGigE0/0/0/1	20.4.7.7			
+R7	TenGigE0/0/0/1			2001:20:4:7::7	
+R4	TenGigE0/0/0/3	20.4.7.4			
+R4	TenGigE0/0/0/3			2001:20:4:7::4	
+R8	TenGigE0/0/0/0	20.6.8.8			
+R8	TenGigE0/0/0/0			2001:20:6:8::8	
+R6	TenGigE0/0/0/2	20.6.8.6			
+R6	TenGigE0/0/0/2			2001:20:6:8::6	
+R4	Bundle-Ether45	20.4.5.4			
+R4	Bundle-Ether45			2001:20:4:5::4	
+R5	Bundle-Ether45	20.4.5.5			
+R5	Bundle-Ether45			2001:20:4:5::5	
+R2	TenGigE0/0/0/1	20.2.4.2			
+R2	TenGigE0/0/0/1			2001:20:2:4::2	
+R4	TenGigE0/0/0/0	20.2.4.4			
+R4	TenGigE0/0/0/0			2001:20:2:4::4	
+R1	TenGigE0/0/0/1	20.1.3.1			
+R1	TenGigE0/0/0/1			2001:20:1:3::1	
+R3	TenGigE0/0/0/0	20.1.3.3			
+R3	TenGigE0/0/0/0			2001:20:1:3::3	
+R5	TenGigE0/0/0/3	20.5.6.5			
+R5	TenGigE0/0/0/3			2001:20:5:6::5	
+R6	TenGigE0/0/0/1	20.5.6.6			
+R6	TenGigE0/0/0/1			2001:20:5:6::6	
+R5	TenGigE0/0/0/2	20.5.7.5			
+R5	TenGigE0/0/0/2			2001:20:5:7::2	
+R7	TenGigE0/0/0/0	20.5.7.7			
+R7	TenGigE0/0/0/0			2001:20:5:7::7	
+
+<LSPTraffic>
+Name	Source	TrafficLevel	Queue	TraffMeas
+srte_c_1001_ep_1.1.1.108	R1	Default		0.0
+srte_c_20_ep_1.1.1.103	R1	Default		0.0
+srte_c_21_ep_1.1.1.103	R1	Default		0.0
+srte_c_22_ep_1.1.1.103	R1	Default		0.0
+srte_c_100_ep_1.1.1.108	R1	Default		0.0
+srte_c_20_ep_2001:0:109::1	R1	Default		0.0
+srte_c_515_ep_1.1.1.108	R3	Default		0.0
+srte_c_515_ep_1.1.1.103	R8	Default		0.0
+
+<SRLGs>
+Name	Active	Description	Tags	Failed
+100200	T			F
+200300	T			F
+
+<SRLGCircuits>
+SRLG	NodeA	InterfaceA	NodeB	InterfaceB
+100200	R2	TenGigE0/0/0/0	R1	TenGigE0/0/0/0
+200300	R2	TenGigE0/0/0/0	R1	TenGigE0/0/0/0
+
+<PlotLayouts>
+Name	PlotLayoutType
+Default	Design
+
+<PlotLayoutOptions>
+PlotLayoutName	PlotLayoutType	Property	Value
+Default	Common	AntiAliasedLines	T
+Default	Common	BackgroundLayerOpacity	20
+Default	Common	CanvasGeographicImage	
+Default	Common	CanvasSchematicMap	OutlineMap
+Default	Common	CanvasType	Schematic
+Default	Common	HideL1SitesL3View	T
+Default	Common	HideL3SitesL1View	T
+Default	Common	L1LinkText	None
+Default	Common	L1LinkWidth	5
+Default	Common	LongitudeBoundary	-180
+Default	Common	PlotL1LinkWaypoints	T
+Default	Common	ShowL1inL3	F
+Default	Common	ShowL3inL1	F
+Default	Common	ShowPointertoRemoteNodes	T
+Default	Common	SiteCanvasType	SchematicOnlyNodes
+Default	Common	TransparencyEffects	T
+Default	Common	VisualizeL1LinkUtilization	T
+Default	Design	CircuitFormat	InterfaceNexttoNode
+Default	Design	CircuitWidthIncrease	0
+Default	Design	CircuitWidthMinBelow	580
+Default	Design	CircuitWidthMinimum	3
+Default	Design	InterfaceText	None
+Default	Design	L1ParallelGrouping	Site
+Default	Design	MaximumDisplayWidthParallelCircuits	10
+Default	Design	ParallelGrouping	Site
+Default	Design	ShowQoSPolicyViolations	T
+Default	Design	UtilizationColors	#075E39,30,#45991F,50,#028E99,80,#CC8604,90,#F26722,100,#CC2D37
+Default	Weathermap	CircuitFormat	InterfaceNexttoNode
+Default	Weathermap	CircuitWidthIncrease	0
+Default	Weathermap	CircuitWidthMinBelow	580
+Default	Weathermap	CircuitWidthMinimum	3
+Default	Weathermap	InterfaceText	None
+Default	Weathermap	L1ParallelGrouping	None
+Default	Weathermap	MaximumDisplayWidthParallelCircuits	60
+Default	Weathermap	ParallelGrouping	None
+Default	Weathermap	UtilizationColors	#075E39,30,#45991F,50,#028E99,80,#CC8604,90,#F26722,100,#CC2D37
+
+<LSPClasses>
+Name
+Default
+
+<ASRelationships>
+FromAS	ToAS	RoutingPolicy
+
+<Sites>
+Name	DisplayName	LocationCode	ParentSite	Protected	Active	Failed	Longitude	Latitude	Tags
+
+<NodeSiteMappingRules>
+Order	NodeMatches	SiteExpression
+
+<SRv6NodeSIDPrefixLoopbacks>
+Node	SID	IPAddress	IGPProcessID
+
+<L3L1Links>
+Node	L1Node
+
+<Ports>
+Node	Port	L1Node	L1Port	Description	MACAddress	Interface	Capacity	Active	Failed	Protected	Tags	NetIntPortIndex	NetIntInterfaceIndex	NetIntActorPortIndex	NetIntRemotePortIndex	LACPMuxState	NetIntInventoryId
+
+<PortTraffic>
+Node	Port	TrafficLevel	Queue	TraffMeas
+
+<PortCircuits>
+Name	Description	NodeA	NodeB	PortA	PortB	Capacity	Active	Failed	Protected	Tags
+
+<AdminGroups>
+Affinity	Name
+
+<CentralFrequencyIDExcludelists>
+Name	CentralFrequencyIDExcludelist	FrequencyIDLowerBound	FrequencyIDUpperBound
+
+<InterfaceTEPriorities>
+Node	Interface	TEPriority	UnreservedBWMeas
+
+<FlexAlgoSRLGs>
+Name
+
+<FlexAlgoSRLGInterfaces>
+SRLG	Node	Interface
+
+<FlexAlgoExcludeSRLGs>
+SRAlgorithm	IGPProcessID	OSPFArea	ISISLevel	FlexAlgoSRLG
+
+<CircuitStyleRSVPLSPs>
+NodeA	NodeB	AssociationID	SourceAddress	GlobalID	Tags
+
+<L1Links>
+Name	Description	L1NodeA	L1NodeB	Metric	Distance	Delay	Loss	NoiseAtoB	NoiseSigmaAtoB	NoiseBtoA	NoiseSigmaBtoA	SSONEnabled	CentralFrequencyIDExcludelistName	Protected	Active	Failed	Tags
+
+<L1LinkWaypoints>
+L1NodeA	L1NodeB	L1LinkName	Order	Longitude	Latitude	Description
+
+<L1Nodes>
+Name	Type	Description	Site	Protected	Active	Failed	IPAddress	IPManage	Vendor	Model	OS	Longitude	Latitude	Tags
+
+<L1NodeSiteMappingRules>
+Order	L1NodeMatches	SiteExpression
+
+<L1Ports>
+L1Node	L1Port	Capacity	Active	Failed	Protected	Description	Tags
+
+<L1Circuits>
+Name	L1NodeA	L1PortA	L1NodeB	L1PortB	ActivePath	MinRoutedPaths	BW	DisjointGroup	DisjointPriority	PreferLowerFrequencyIDs	SSONEnabled	Tags
+
+<L1CircuitPaths>
+L1Circuit	L1NodeA	L1PortA	L1NodeB	L1PortB	PathOption	Standby	Active	CentralFrequencyID	SpectralWidthID	AutoSpectrumAssignment	Distance	Delay	FeasibilityLimit	FeasibilityAcceptanceThreshold	SetupPriority	Tags
+
+<L1CircuitPathHops>
+L1Circuit	L1NodeA	L1PortA	L1NodeB	L1PortB	PathOption	Type	Step	HopL1NodeA	HopL1NodeB	HopL1Link	CentralFrequencyID
+
+<ActualL1CircuitPathHops>
+L1Circuit	L1NodeA	L1PortA	L1NodeB	L1PortB	PathOption	Step	HopL1NodeA	HopL1NodeB	HopL1Link	CentralFrequencyID
+
+<L1DiversityConstraints>
+Name	L1CircuitANodeA	L1CircuitAPortA	L1CircuitANodeB	L1CircuitAPortB	L1CircuitBNodeA	L1CircuitBPortA	L1CircuitBNodeB	L1CircuitBPortB	L1NodeDiversity	L1LinkDiversity	SRLGDiversity	Type	Active
+
+<Queues>
+Name
+
+<InterfaceQueues>
+Node	Interface	Queue	Priority	Weight	PoliceLimit
+
+<P2MPLSPs>
+Name	Source	DisjointGroup	DisjointPriority	Tags
+
+<NamedPaths>
+Name	Source	Active
+
+<NamedPathHops>
+Name	Source	Step	Node	Interface	NetIntHop	Type
+
+<ActualPathHops>
+LSP	Source	PathOption	Step	Node	Interface	NetIntHop	NetIntCalculatedHop	NetIntTunnelName
+
+<TreeSIDLSPs>
+Source	Name	UUID	IDXR	Type	MetricType	PCCAddress	PCEAddress	SetupPri	HoldPri	Include	IncludeAny	Exclude	FRREnabled	Active	Tags
+
+<TreeSIDNodes>
+LSPSource	LSPName	Node	Type	IPv4
+
+<TreeSIDHops>
+LSPSource	LSPName	Index	ParentIndex	UUID	SourceNode	SourceInterface	IPv4
+
+<AnycastGroups>
+Name	SID
+
+<AnycastGroupMembers>
+AnycastGroup	Node
+
+<NodeGroups>
+Name
+
+<NodeGroupMembers>
+NodeGroup	Node
+
+<IGPABRExclusions>
+Node	ExcludeNode
+
+<SegmentRoutingFRRs>
+Node	Interface	DestinationGroup	OutInterface	SLName
+
+<ServiceClassPolicy>
+ServiceClass	InterfacePolicyGroup	ServiceUtilBound	ServiceWCUtilBound
+
+<ServiceClassQueueMapping>
+ServiceClass	Queue
+
+<MulticastFlows>
+S	G	Tags
+
+<MulticastFlowDestinations>
+S	G	Destination
+
+<ExternalEndpoints>
+Name	Tags
+
+<ExternalEndpointMembers>
+Endpoint	Member	Priority	TrafficBalancePercent	Type	Protected	Active	Failed
+
+<MulticastFlowHops>
+S	G	Node	Interface
+
+<MulticastFlowTraffic>
+S	G	TrafficLevel	Queue	TraffMeas
+
+<MulticastFlowExternalHops>
+S	G	Direction	Node	Interface	Index
+
+<NodeTraffic>
+Node	TrafficLevel	Queue	SrcTraffMeas	DestTraffMeas
+
+<TreeSIDLSPTraffic>
+LSPSource	LSPName	TrafficLevel	Queue	TraffMeas
+
+<SRLGNodes>
+SRLG	Node
+
+<SRLGPorts>
+SRLG	Node	Port
+
+<SRLGPortCircuits>
+SRLG	NodeA	PortA	NodeB	PortB
+
+<SRLGExternalEndpointMembers>
+SRLG	EndPoint	Member
+
+<SRLGL1Nodes>
+SRLG	L1Node
+
+<SRLGL1Links>
+SRLG	L1NodeA	L1NodeB	Name
+
+<NodeConfiguredSRLGs>
+Node	SRLG
+
+<Flows>
+FlowID	FromType	ToType	Tags
+
+<FlowFrom>
+FlowID	Node
+
+<FlowTo>
+FlowID	Node
+
+<FlowTraffic>
+FlowID	TrafficLevel	Queue	TraffMeas
+
+<PlotLayoutElements>
+PlotLayoutName	ElementSite	ElementNode	ElementInterface	ElementL1Node	X	Y	Shown	Expanded	LabelDir
+
+<PlotSiteToSiteOptions>
+SiteA	SiteB	PlotLayoutName	InterfaceStyle
+
+<PlotNodeToNodeOptions>
+NodeA	NodeB	PlotLayoutName	InterfaceStyle
+
+<PlotViewInterfaces>
+PlotView	Node	Interface	Color	FillPercent	FillBound
+
+<Reports>
+Name	DateCreated
+
+<ReportTableInteractions>
+Report	Section	Reference	ReferenceType	Table	SourceJoinColumns	DestJoinColumns	ObjectColumn
+
+<ReportSections>
+Name	Report	Type	DisplayIndex	DisplayName	Contents
+
+<DemandGroupings>
+Name	SourceSiteEquals	SourceASEquals	SourceNodeEquals	SourceEndpointEquals	DestSiteEquals	DestASEquals	DestNodeEquals	DestEndpointEquals	DemandNameEquals	ServiceClassEquals	SourceNodeMatches	DestNodeMatches	TagsInclude	SourceSiteTagsInclude	DestSiteTagsInclude	SourceNodeTagsInclude	DestNodeTagsInclude	SourceASTagsInclude	DestASTagsInclude	GrowthTrafficTotal	GrowthTrafficPercent	GrowthTrafficInc
+
+<VPNs>
+Name	Type	Connectivity	ServiceClass	Tags
+
+<VPNNodes>
+Node	Type	Name	VPN	Description	RTImport	RTExport	RD	Tags	NetIntVirtualCircuitType
+
+<VPNNodesTraffic>
+Node	Type	Name	TrafficLevel	Queue	SrcTraffMeas	DestTraffMeas
+
+<Topologies>
+Name
+
+<InterfaceTopologies>
+Node	Interface	Topology
+
+<ServiceClassLSPClassMapping>
+ServiceClass	Priority	LSPClass
+
+<NetIntRouters>
+SysName	IpAddress	Vendor	Description	SwDesc	EntityDesc	MulticastMIB	RsvpMIB	LdpMIB	FlowSamplingRate	ServiceClasses	ServiceClassIndexes	RE0CPU1m	RE0CPU5m	RE0Mem	RE1CPU1m	RE1CPU5m	RE1Mem
+
+<NetIntInterfaces>
+Node	Interface	IGPMetric	MetricISISLevel1	Capacity	PolicyGroup	TEMetric	TEEnabled	IPv6IGPMetric	IPv6TEMetric	ASLATEMetric	ASLADelay	SRv6ASLATEMetric	SRv6ASLADelay	ResvBW	PCMinLinks	PCMinBW	FRREnabled	SRFRREnabled	Area	ISISLevel	IGPProcessID	Affinities	FlexAlgoAffinities	Description	UUID	LocalAddress	UnnumberedIndex	NetIntIndex	NetIntContainerIndex	NetIntType	NetIntAdminStatus	NetIntOperStatus	NetIntSubnet	Type	Aggregated	AggregatedInside	OnTopOf	NetIntNetMask	NetIntSrlg	VPNNode	Place	IPAddress	FlowReceived
+
+<NetIntInterfaceTraffic>
+Node	Interface	TrafficLevel	Queue	TraffMeas	GrowthPercent	NetIntInTraffMeas	NetIntPacketsOut	NetIntPacketsIn	NetIntErrorPacketsIn	NetIntDropPacketsOut	NetIntDropTraffOut	FlowTrafficEstimate	FlowTraffic	FlowTrafficRatio
+
+<NetIntIfMeasurements>
+Node	MeasType	NetIntIndex	Interface	Queue	OutOctets_avg	OutOctets_samples	InOctets_avg	InOctets_samples	OutPackets_avg	OutPackets_samples	InPackets_avg	InPackets_samples	InErrors_avg	InErrors_samples	OutDiscards_avg	OutDiscards_samples	OutOctetDiscards_avg	OutOctetDiscards_samples
+
+<NetIntHistory>
+Time	Revision	ToolRun	Options	Comment
+
+<NetIntBgpSpeakers>
+Router	BgpId	As
+
+<NetIntBgpPeers>
+Router	RemoteAddr	PeerId	As	State	Status	LocalAddr	ExitInterface	MultihopExit
+
+<NetIntIpAddresses>
+Node	IpAddress	NetIntIndex	NetPrefixLength	AddressFamily
+
+<NetIntSubnets>
+Node	Subnet	IGPmetric	RemoteNode
+
+<NetIntMulticastFlows>
+Node	S	G	NetMask	Index
+
+<NetIntMulticastFlowHops>
+Node	S	G	NetMask	Index
+
+<NetIntMulticastMeasurements>
+Node	MeasType	S	G	OutOctets_avg	OutOctets_samples
+
+<NetIntLspMeasurements>
+Node	MeasType	NetIntIndex	OutOctets_avg	OutOctets_samples
+
+<NetIntLdp>
+Node	DestNode	LspID	NetMask	Index	OutIfIndex
+
+<NetIntLdpMeasurements>
+Node	MeasType	NetIntIndex	OutOctets_avg	OutOctets_samples	TransitOctets_avg	TransitOctets_samples	InOctets_avg	InOctets_samples
+
+<NetIntInterASFlows>
+SourceAS	FromNeighborAS	IngressNode	IngressInterface	EgressNode	EgressInterface	ToNeighborAS	ASPath	DestinationAS	IPProtocolVersion	Extras	Traffic
+
+<NetIntMacAddresses>
+Node	NetIntIndex	MAC	Interface	IPv4Address	IPv6Address
+
+<NetIntMacMeasurements>
+Node	MeasType	NetIntIndex	MAC	OutOctets_avg	OutOctets_samples	InOctets_avg	InOctets_samples
+
+<NetIntMacTraffic>
+Node	Interface	MAC	TrafficLevel	OutTraffMeas	InTraffMeas
+
+<NetIntPlanFileGenerationTime>
+Time
+
+<NetIntInterfaceQueues>
+Node	Interface	Queue	NetIntIndex
+
+<NetIntNodeInventory>
+Node	Id	Type	Name	Description	SerialNumber	ParentId
+
+<NetIntHardwareChassis>
+Node	SnmpId	ParentId	Model	Name	Description	SerialNumber	NumChildren	ParentTable	SlotNumber
+
+<NetIntHardwareBackPlane>
+Node	SnmpId	ParentId	Model	Name	Description	SerialNumber	NumChildren	ParentTable	SlotNumber
+
+<NetIntHardwareContainer>
+Node	SnmpId	ParentId	Model	Name	Description	SerialNumber	NumChildren	ParentTable	SlotNumber
+
+<NetIntHardwareModule>
+Node	SnmpId	ParentId	Model	Name	Description	SerialNumber	NumChildren	ParentTable	SlotNumber
+
+<NetIntHardwarePowerSupply>
+Node	SnmpId	ParentId	Model	Name	Description	SerialNumber	NumChildren	ParentTable	SlotNumber
+
+<NetIntHardwareSensor>
+Node	SnmpId	ParentId	Model	Name	Description	SerialNumber	NumChildren	ParentTable	SlotNumber
+
+<NetIntHardwarePort>
+Node	SnmpId	ParentId	Model	Name	Description	SerialNumber	NumChildren	ParentTable	SlotNumber
+
+<NetIntHardwareFan>
+Node	SnmpId	ParentId	Model	Name	Description	SerialNumber	NumChildren	ParentTable	SlotNumber
+
+<NetIntHardwareOther>
+Node	SnmpId	ParentId	Model	Name	Description	SerialNumber	NumChildren	ParentTable	SlotNumber
+
+<NetIntDemandNameSequence>
+Sequence	Name	Type
+
+<NetIntAdjacencySIDs>
+Node	Prefix	AdjacencySID	Flags	RemoteNode
+
+<NetIntPrefixSIDs>
+Node	Prefix	PrefixSID	Flags	Anycast
+
+<NetIntL1Circuits>
+CircuitID	CircuitName	SourceL1Node	DestinationL1Node	SourceL1Port	DestinationL1Port	BW	SSONEnabled	RestorationType	Type	CarryingVC	CarriedByVC	Active	LastSeen
+
+<NetIntL1CircuitPathHops>
+CircuitID	Role	Step	HopNodeID	HopLinkID	HopType	HopConstraintType	IsActualPathHop
+
+<NetIntL1Links>
+LinkID	SourceL1Node	DestinationL1Node	Name	Dist	Latency	IGPMetric	LinkDescription	ReverseL1LinkID	IsDataValid	Noise	NoiseSigma	MaxL1Circuits	FiberType	Loss	CentralFrequencyExcludelistName	SRLG	IngressSideID	EgressSideID	IsNyquist	Active	LastSeen
+
+<NetIntL1Nodes>
+NodeID	Name	SiteName	NodeDesc	IPAddress	IPManage	Vendor	Model	OS	NodeType	SRLG	Active	LastSeen
+
+<NetIntL1Ports>
+NodeID	PortID	PortType	PortName	BW	InUse	FECType	Power	OSNR	Active	LastSeen
+
+<NetIntL1Sites>
+Name	DisplayName	LocationCode	Longitude	Latitude	ParentSite	Active	LastSeen
+
+<NetIntL1CircuitPaths>
+CircuitID	Role	AutoProvisioning	Wavelength	ChannelNumber	CentralFrequency	OpticalWidth	ValidationType	AcceptanceThreshold
+
+<NetIntL1DiversityConstraints>
+Name	Type	L1CircuitA	L1CircuitB	L1NodeDiversity	L1LinkDiversity	SRLGDiversity	Active
+
+<NetIntL3PortConnections>
+Index	NodeID	PortID	OpticalPortID	L3Node	L3Port
+
+<NetIntXtcEvents>
+PcepLspId	PeerAddress	TunnelName	EventId	EventMessage	TimeStamp
+
+<NetIntXtcIGPSRGBInfo>
+NodeIdentifier	IgpId	IsLinkState	IsisSystemId	IsisLevel	OspfRouterId	OspfArea	BgpRouterId	ConfederationAsn	LsIdentifier	Start	Size	DomainIdentifier	ASN
+
+<NetIntXtcLinks>
+NodeIdentifier	RemoteNodeName	RemoteIpv4teRouterId	RemoteIpv4BgpRouterId	RemoteIsisSystemId	RemoteOspfRouterId	LocalIsisSystemId	LocalOspfRouterId	RemoteNodeIdentifier	UnidirectionalMinDelay	LocalIpv4Address	RemoteIpv4Address	LocalIpv6Address	RemoteIpv6Address	TeMetric	MaximumLinkBandwidth	MaxReservableBandwidth	Srlgs	IgpMetric	AdministrativeGroups	FlexAlgoAslaAdminGroups	LocalIgpId	LocalIsisLevel	LocalOspfArea	LocalIpv4BgpRouterID	LocalDomainIdentifier	LocalAsn	RemoteIgpId
+
+<NetIntXtcTopoNodes>
+NodeIdentifier	NodeName	Ipv4bgpRouterIdSet	Ipv4bgpRouterId	Ipv4teRouterIdSet	Ipv4teRouterId	IPv6RouterIdSet	IPv6RouterId	CommonIpv4RouterId	SystemId	NodeIdentifierXr	Overload
+
+<NetIntXtcTunnelDetails>
+PcepLspId	PeerAddress	TunnelName	PccAddress	TunnelNameXr	XtcControlled	Color	InterfaceName	ProfileId	SourceAddress	DestinationAddress	TunnelId	LspId	AfName	IPv4	IPv6	BindingSid	LspSetupType	OperationalState	AdministrativeState	Msd	AbsoluteMargin	RelativeMargin	ReportedMetricType	ReportedMetricValue	ComputedMetricType	ComputedMetricValue	ComputedHopListTime	NodeAddress	ErrorFlags	ErrorCode	ErrorValue	PcepId	PcepFlagD	PcepFlagS	PcepFlagR	PcepFlagA	PcepFlagO	PcepFlagC	AssociationType	AssociationId	AssociationSource	AffinityExcludeAny	AffinityIncludeAny	AffinityIncludeAll	SetupPriority	HoldPriority	LocalProtection	SignaledBandwidthSpecified	SignaledBandwidth	ActualBandwidthSpecified	ActualBandwidth	LspRole	Preference	ComputingPce	SubDelegatedPce	StatSyncPce	ReportingPccAddress	Srlgs	AllowXtcReoptimization	Protection	ComputedRsvpPath	ReportedRsvpPath
+
+<NetIntXtcSIDs>
+NodeIdentifier	RemoteNodeName	RemoteIpv4teRouterId	RemoteIpv4BgpRouterId	RemoteIsisSystemId	RemoteOspfRouterId	RemoteNodeIdentifier	AfName	Ipv4Address	Ipv6Address	LocalIpv4Address	RemoteIpv4Address	LocalIpv6Address	RemoteIpv6Address	SidType	MplsLabel	DomainIdentifier	Algorithm	Rflag	Nflag	Pflag	Eflag	Vflag	Lflag
+
+<NetIntXtcSRv6SIDs>
+NodeIdentifier	RemoteNodeName	RemoteIPv4teRouterId	RemoteIPv4BgpRouterId	RemoteIsisSystemId	RemoteOspfRouterId	LocalIPv6Address	RemoteIPv6Address	SRv6SID	EndPointFunction	SidType	Flags	Algorithm	Weight	LocatorBlockLength	LocatorNodeLength	FunctionLength	ArgumentLength	ASN	LsIdentifier	DomainIdentifier
+
+<NetIntXtcFlexAlgorithms>
+NodeIdentifier	IGPID	IGPDomainIdentifier	SystemId	Level	RouterId	Area	AlgorithmsParticipation	Number	LocalPriority	MetricType	AffinityIncludeAll	AffinityIncludeAny	AffinityExcludeAny
+
+<NetIntXtcSRPath>
+PcepLspId	PeerAddress	TunnelName	PathType	SidType	SRv6SID	MplsLabel	LocalAddr	RemoteAddr	HopType	RroType	IPv4Address	Flags
+
+<NetIntMibs>
+Node	Function	Type	SubType	Oid	PadIndex
+
+<SimAnalysisOptions>
+Option	Value
+
+<SimAnalysisWCUtilInterfaces>
+FailureSet	WCTraffLevel	Node	Interface	WCServiceClass	WCFailure	WCTraffic	WCUtil	WCQoSBound	DiffWCQoSBound	DiffWCQoSBoundPerc	SimulatedCapacity	ServiceCapacity
+
+<SimAnalysisWCUtilVPNs>
+Name	Type	FailureSet	WCUtil	WCFailure	WCTraffLevel	WCQoSViolation	WCQoSViolationPerc
+
+<SimAnalysisWCLatencyDemands>
+FailureSet	Name	Source	Destination	ServiceClass	WCFailure	WCLatency
+
+<SimAnalysisFailureImpacts>
+FailureSet	TraffLevel	ServiceClass	Failure	FailureImpactNode	FailureImpactInterface	QoSViolationSimPercent	FailureImpactUsage	FailureImpactSimCap	FailureImpactServiceCap	FailureImpactPotentialCap	FailureImpactNoFailEffCap
+
+<SimAnalysisWCUtilL1Node>
+Name	FailureSet	WCFailure	WCNumL1CirPath
+
+<SimAnalysisWCUtilL1Link>
+Name	NodeA	NodeB	FailureSet	WCFailure	WCNumL1CirPath	WCUtilSim
+
+<SimCacheInterfaces>
+Node	Interface	TrafficLevel	ServiceClass	Queue	SimTraffic	SimCap	ServiceCap	NoFailCap
+
+<SimCacheLSPReservation>
+Node	Interface	SimTraffic
+
+<ColumnData>
+Table	Column	Type	Decimals	DisplayName	Tooltip	Shown
+
+<Hashes>
+Name	Value
+
+<UserTableInteractions>
+UserTable	Reference	ReferenceType	Table	SourceJoinColumns	DestJoinColumns	ObjectColumn
