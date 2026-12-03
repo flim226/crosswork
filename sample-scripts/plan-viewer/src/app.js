@@ -26,11 +26,15 @@
   const TABLES = new Map();
   let topoState = null;
   let topoLayout = null;
-  let topoGroups = false;
+  // Prefer a node's own X/Y (or longitude/latitude) over its site's.
+  let topoOwnXY = false;
   let topoDirectional = true;
   let topoCurve = 1;
   let topoNodeScale = 1;
+  // Group size: 0 draws each site as one node; above 0 it scales the rings around each site.
   let topoGroupScale = 1;
+  const topoGrouped = () => topoGroupScale === 0;
+  const ringScale = () => topoGroupScale || 1;
   let topoMax = false;
   let topoMap = false;
   let topoBaseMap = null;
@@ -1951,10 +1955,11 @@ Incoming: ${st.in} flow${st.in === 1 ? '' : 's'}, ${fmtBw(st.inT) || '0 Mbps'}</
         : h`Force-directed layout (D3)${ringNote}. `,
     }[mode.kind];
     const geoReason = options.some(o => o.kind === 'geo') ? '' : h`<b>No geographic layout:</b> ${geoUnavailableReason()}. `;
+    const ownNote = topoOwnXY ? h`<b>Node X/Y first:</b> nodes with their own location keep it even inside a site; only the others ring it. ` : '';
     const paletteNote = mode.palette
       ? h`Link colours use the <b>UtilizationColors</b> of plot layout <b>${mode.palette.layout}</b> (${mode.palette.type}). ` : '';
-    const groupNote = topoGroups && mode.sites.length
-      ? h`<b>Show Groups:</b> each of the ${mode.sites.length} site${mode.sites.length === 1 ? '' : 's'} is drawn as one node; circuits inside a site are hidden and circuits between groups are merged (colour = highest utilisation, width = total capacity). ` : '';
+    const groupNote = topoGrouped() && mode.sites.length
+      ? h`<b>Group size 0:</b> each of the ${mode.sites.length} site${mode.sites.length === 1 ? '' : 's'} is drawn as one node; circuits inside a site are hidden and circuits between groups are merged (colour = highest utilisation, width = total capacity). ` : '';
     const l13d = l1View3dActive();
     const fa3d = !l13d && flex3dActive();
     const in3d = fa3d || l13d;
@@ -1972,9 +1977,9 @@ Incoming: ${st.in} flow${st.in === 1 ? '' : 's'}, ${fmtBw(st.inT) || '0 Mbps'}</
           ${plan.l1Nodes.length ? h`<label class="topo-layout" title="Stack the L3 topology over the L1 topology it rides on"><input type="checkbox" id="topoL1" data-action="topo-l1"${l13d ? h` checked` : ''}> 3D L1/L3</label>` : ''}
           ${algos.length ? h`<label class="topo-layout" title="Stack one pane per Flex-Algorithm showing its member nodes and usable links"><input type="checkbox" id="topoFlex3d" data-action="topo-flex3d"${fa3d ? h` checked` : ''}> 3D Flex-Algo</label>` : ''}
           ${!in3d && mode.kind === 'geo' ? h`<label class="topo-layout" title="Draw an OpenFreeMap map under the topology. Map data is fetched from tiles.openfreemap.org, which sees the area you view."><input type="checkbox" id="topoMap" data-action="topo-map"${topoMap ? h` checked` : ''}> OpenFreeMap</label>` : ''}
-          ${!in3d && mode.sites.length ? h`<label class="topo-layout"><input type="checkbox" id="topoGroups" data-action="topo-groups"${topoGroups ? h` checked` : ''}> Show Groups</label>` : ''}
+          ${mode.sites.length || topoOwnXY ? h`<label class="topo-layout" title="Place nodes at their own X/Y (or longitude/latitude) even when they belong to a site; only nodes without one ring their site"><input type="checkbox" id="topoOwnXY" data-action="topo-own-xy"${topoOwnXY ? h` checked` : ''}> Node X/Y first</label>` : ''}
           ${!fa3d ? h`<label class="topo-layout" title="Colour each half of a link by the utilisation leaving its nearer end"><input type="checkbox" id="topoDirectional" data-action="topo-directional"${topoDirectional ? h` checked` : ''}> Directional</label>` : ''}
-          ${!in3d && mode.sites.length && !topoGroups ? h`<label class="topo-layout" title="Spread or tighten the ring of nodes around each site">Group size <input type="range" id="topoGroupScale" min="0.1" max="3" step="0.1" value="${topoGroupScale}" data-action="topo-group-scale"><output id="topoGroupScaleValue" for="topoGroupScale">${scaleLabel(topoGroupScale)}</output></label>` : ''}
+          ${!in3d && mode.sites.length ? h`<label class="topo-layout" title="Spread or tighten the ring of nodes around each site; 0 draws each site as one node">Group size <input type="range" id="topoGroupScale" min="0" max="3" step="0.1" value="${topoGroupScale}" data-action="topo-group-scale"><output id="topoGroupScaleValue" for="topoGroupScale">${groupScaleLabel(topoGroupScale)}</output></label>` : ''}
           <label class="topo-layout" title="Scale nodes, sites and their labels">Node size <input type="range" id="topoNodeScale" min="0.1" max="3" step="0.1" value="${topoNodeScale}" data-action="topo-node-scale"><output id="topoNodeScaleValue" for="topoNodeScale">${scaleLabel(topoNodeScale)}</output></label>
           ${in3d ? h`<label class="topo-layout" title="Vertical gap between the panes">Pane spacing <input type="range" id="topoPaneGap" min="0.2" max="3" step="0.1" value="${topoPaneGap}" data-action="topo-pane-gap"><output id="topoPaneGapValue" for="topoPaneGap">${scaleLabel(topoPaneGap)}</output></label>` : ''}
           ${!l13d ? h`<label class="topo-layout">Curvature <input type="range" id="topoCurve" min="0" max="3" step="0.1" value="${topoCurve}" data-action="topo-curve"><output id="topoCurveValue" for="topoCurve">${curveLabel(topoCurve)}</output></label>` : ''}
@@ -1987,7 +1992,7 @@ Incoming: ${st.in} flow${st.in === 1 ? '' : 's'}, ${fmtBw(st.inT) || '0 Mbps'}</
         <label class="fa-chip" title="Baseline pane at the bottom: every node and link of the IGP topology"><input type="checkbox" id="topoAlgo0" data-action="topo-algo0"${topoShowAlgo0 ? h` checked` : ''}><i data-color="${FA_BASE_COLOR}"></i>Algo 0 (baseline)</label>
         ${algos.map((a, i) => h`<label class="fa-chip"><input type="checkbox" data-action="topo-algo-chip" data-algo="${a}"${topoHiddenAlgos.has(a) ? '' : h` checked`}><i data-color="${faColor(i)}"></i>Algo ${a}</label>`)}
       </div>` : ''}
-      <div class="note" id="topoNote">${modeNote}${geoReason}${l13d ? h`${paletteNote}${l1Note}` : fa3d ? faNote : h`${paletteNote}${groupNote}Drag a node to pull the graph around it, drag the background to pan, scroll to zoom. ${topoDirectional
+      <div class="note" id="topoNote">${modeNote}${ownNote}${geoReason}${l13d ? h`${paletteNote}${l1Note}` : fa3d ? faNote : h`${paletteNote}${groupNote}Drag a node to pull the graph around it, drag the background to pan, scroll to zoom. ${topoDirectional
     ? 'Each link is split in two: the half next to a node is coloured by the utilisation of traffic leaving that node (A→B near A, B→A near B).'
     : 'Link colour shows the higher of the two directional utilisations.'} Line width shows capacity; parallel circuits between the same nodes fan out as curves, or draw dashed when Curvature is straight. Hover a node to highlight its circuits in cyan; hover a link to highlight it and see details. `}The row filter highlights matching nodes.</div>
       <div class="topo-wrap" id="topoWrap">
@@ -2049,7 +2054,10 @@ Incoming: ${st.in} flow${st.in === 1 ? '' : 's'}, ${fmtBw(st.inT) || '0 Mbps'}</
   // Nodes with a location and no site keep it. Returns null unless two distinct locations are known.
   // With siteRelative (plot layouts), a member's own X/Y in a located site is in that site's own frame (WAE stores
   // the site's expanded view), so it only orders and turns the ring, measured around the members' own centre.
-  function anchoredPositions(nodeRaw, siteRaw, W, H, { uniform, flipY, siteRelative = false }) {
+  // With ownFirst (Node X/Y first), members with their own location keep it on the main canvas and only the
+  // others ring their site; members far from it are drawn outside its halo.
+  function anchoredPositions(nodeRaw, siteRaw, W, H, { uniform, flipY, siteRelative: frameIsSite = false, ownFirst = false }) {
+    const siteRelative = frameIsSite && !ownFirst;
     const siteWithLocation = siteLocator(siteRaw);
     const own = new Map();
     const groups = new Map();
@@ -2097,7 +2105,13 @@ Incoming: ${st.in} flow${st.in === 1 ? '' : 's'}, ${fmtBw(st.inT) || '0 Mbps'}</
       const authored = !relative && inside.length > 0 && insideOwn.length === inside.length && apart;
       let ring = [];
       let phase = -Math.PI / 2;
-      if (!authored) {
+      if (ownFirst) {
+        ring = inside.filter(m => !own.has(m));
+        const r = ringRadius(ring.length);
+        const step = (2 * Math.PI) / (ring.length || 1);
+        ring.forEach((m, i) => positions.set(m, { x: centre.x + r * Math.cos(phase + i * step), y: centre.y + r * Math.sin(phase + i * step) }));
+        viaSite += ring.length;
+      } else if (!authored) {
         const pivot = relative && insideOwn.length ? centreOf(insideOwn) : centre;
         const angle = m => Math.atan2(positions.get(m).y - pivot.y, positions.get(m).x - pivot.x);
         const located = insideOwn.slice().sort((a, b) => angle(a) - angle(b));
@@ -2113,13 +2127,14 @@ Incoming: ${st.in} flow${st.in === 1 ? '' : 's'}, ${fmtBw(st.inT) || '0 Mbps'}</
         ring.forEach((m, i) => positions.set(m, { x: centre.x + r * Math.cos(phase + i * step), y: centre.y + r * Math.sin(phase + i * step) }));
         viaSite += ring.length;
       }
+      const keepOwn = ownFirst ? insideOwn : authored ? inside : [];
       for (const m of members) {
         const inherited = siteName.get(m) !== name ? siteName.get(m) : null;
-        const how = outliers.includes(m) ? 'outlier' : authored ? 'own' : 'ring';
-        placement.set(m, { how, site: name, inherited, centred: !g.raw });
+        const how = outliers.includes(m) ? 'outlier' : keepOwn.includes(m) ? 'own' : 'ring';
+        placement.set(m, { how, site: name, inherited, centred: !g.raw, ownFirst });
       }
       outlying += outliers.length;
-      const authoredNames = authored ? inside : [];
+      const authoredNames = keepOwn;
       sites.push({
         name, x: centre.x, y: centre.y, r: ringRadius(ring.length) + TOPO_HALO_PAD, phase, count: members.length, members, ring,
         authored: authoredNames, pts: authoredNames.map(m => positions.get(m)), outliers, centred: !g.raw,
@@ -2168,7 +2183,7 @@ Incoming: ${st.in} flow${st.in === 1 ? '' : 's'}, ${fmtBw(st.inT) || '0 Mbps'}</
       } else if (!isBlank(e.ElementNode)) nodeRaw.set(e.ElementNode, { x, y });
       else if (!isBlank(e.ElementSite)) siteRaw.set(e.ElementSite, { x, y });
     }
-    const res = anchoredPositions(nodeRaw, siteRaw, W, H, { uniform: true, flipY: false, siteRelative: true });
+    const res = anchoredPositions(nodeRaw, siteRaw, W, H, { uniform: true, flipY: false, siteRelative: true, ownFirst: topoOwnXY });
     if (res && plan.l1Nodes.length) res.l1Positions = l1AnchoredPositions(res, l1Raw, siteRaw);
     return res;
   }
@@ -2208,7 +2223,7 @@ Incoming: ${st.in} flow${st.in === 1 ? '' : 's'}, ${fmtBw(st.inT) || '0 Mbps'}</
     };
     const nodeRaw = new Map(plan.nodes.map(n => [n.Name, coords(n)]).filter(([, p]) => p));
     const siteRaw = new Map(plan.sites.map(st => [st.Name, coords(st)]).filter(([, p]) => p));
-    const res = anchoredPositions(nodeRaw, siteRaw, W, H, map ? { uniform: true, flipY: false } : { uniform: false, flipY: true });
+    const res = anchoredPositions(nodeRaw, siteRaw, W, H, { ...(map ? { uniform: true, flipY: false } : { uniform: false, flipY: true }), ownFirst: topoOwnXY });
     if (!res) return null;
     if (plan.l1Nodes.length) {
       res.l1Positions = l1AnchoredPositions(res, new Map(plan.l1Nodes.map(n => [n.Name, coords(n)]).filter(([, p]) => p)), siteRaw);
@@ -2329,7 +2344,7 @@ Incoming: ${st.in} flow${st.in === 1 ? '' : 's'}, ${fmtBw(st.inT) || '0 Mbps'}</
     const keep = 1 - 0.4;
     return () => {
       for (const { site, members } of groups) {
-        const r = (site.r - TOPO_HALO_PAD) * topoGroupScale;
+        const r = (site.r - TOPO_HALO_PAD) * ringScale();
         const slot = i => {
           const t = site.phase + (2 * Math.PI * i) / members.length;
           return [r * Math.cos(t), r * Math.sin(t)];
@@ -2361,7 +2376,10 @@ Incoming: ${st.in} flow${st.in === 1 ? '' : 's'}, ${fmtBw(st.inT) || '0 Mbps'}</
     const pulled = force ? ', pulled towards it by the force layout' : '';
     if (!p) return force && mode.basis ? `placed by the force layout (no X/Y in plot layout ${mode.basisLabel})` : 'placed by the force layout';
     if (p.how === 'floating') return `ring of site ${p.site}, which has no location; placed by the force layout`;
-    if (p.how === 'own') return `own ${coords}${where}${p.site ? ` (site ${p.site} keeps its members' own ${coords})` : ''}${pulled}`;
+    if (p.how === 'own') {
+      const why = p.ownFirst ? `in site ${p.site}, kept by Node X/Y first` : `site ${p.site} keeps its members' own ${coords}`;
+      return `own ${coords}${where}${p.site ? ` (${why})` : ''}${pulled}`;
+    }
     if (p.how === 'outlier') return `own ${coords}${where}, outside the halo of site ${p.site}, which is far away${pulled}`;
     const at = p.inherited ? `parent site ${p.site} (site ${p.inherited} has no location)` : `site ${p.site}`;
     return `ring at ${at}${p.centred ? `, centred on its members' own ${coords}` : ''}${where}${force ? ', moved as one by the force layout' : ''}`;
@@ -2502,6 +2520,7 @@ Incoming: ${st.in} flow${st.in === 1 ? '' : 's'}, ${fmtBw(st.inT) || '0 Mbps'}</
 
   const curveLabel = v => (v === 0 ? 'straight' : `${v.toFixed(1)}×`);
   const scaleLabel = v => `${v.toFixed(1)}×`;
+  const groupScaleLabel = v => (v === 0 ? 'site view' : scaleLabel(v));
 
   // Halo padding around a site's ring of nodes (node radius 14 + 12), scaled with the nodes.
   const TOPO_HALO_PAD = 26;
@@ -2509,7 +2528,9 @@ Incoming: ${st.in} flow${st.in === 1 ? '' : 's'}, ${fmtBw(st.inT) || '0 Mbps'}</
   function siteHaloCircle(s) {
     const pad = TOPO_HALO_PAD * topoNodeScale;
     const discs = s.pts.map(p => ({ x: p.x, y: p.y, r: pad }));
-    if (s.ring.length) discs.push({ x: s.x, y: s.y, r: (s.r - TOPO_HALO_PAD) * topoGroupScale + pad });
+    if (s.ring.length) discs.push({ x: s.x, y: s.y, r: (s.r - TOPO_HALO_PAD) * ringScale() + pad });
+    // Every member is outside the halo (Node X/Y first): mark the site's own location for their tethers.
+    if (!discs.length) return { x: s.x, y: s.y, r: pad };
     let [x0, x1, y0, y1] = [Infinity, -Infinity, Infinity, -Infinity];
     for (const d of discs) {
       x0 = Math.min(x0, d.x - d.r); x1 = Math.max(x1, d.x + d.r);
@@ -2641,7 +2662,7 @@ Incoming: ${st.in} flow${st.in === 1 ? '' : 's'}, ${fmtBw(st.inT) || '0 Mbps'}</
     const mode = currentTopoLayout();
     if (l1View3dActive()) { initL1View3D(svgEl, mode, { prev, shuffle, prevState }); return; }
     if (flex3dActive()) { initFlexAlgo3D(svgEl, mode, { prev, shuffle, prevState }); return; }
-    const grouped = topoGroups && mode.sites.length > 0;
+    const grouped = topoGrouped() && mode.sites.length > 0;
     const { nodes, links, sim } = placeTopoNodes(mode, { grouped, prev, shuffle });
     // Positions carried over from the previous view already include its group scale.
     const siteByMember = new Map(grouped ? [] : mode.sites.flatMap(s => s.ring.map(m => [m, s])));
@@ -2650,7 +2671,7 @@ Incoming: ${st.in} flow${st.in === 1 ? '' : 's'}, ${fmtBw(st.inT) || '0 Mbps'}</
       for (const d of nodes) {
         const s = siteByMember.get(d.id);
         if (!s) continue;
-        const k = topoGroupScale / (s.floating ? floatingFrom : from);
+        const k = ringScale() / (s.floating ? floatingFrom : from);
         if (k === 1) continue;
         d.x = s.x + (d.x - s.x) * k;
         d.y = s.y + (d.y - s.y) * k;
@@ -2658,7 +2679,7 @@ Incoming: ${st.in} flow${st.in === 1 ? '' : 's'}, ${fmtBw(st.inT) || '0 Mbps'}</
       }
     };
     if (prev) regroup(prevState.groupScale ?? 1);
-    else regroup(1, topoGroupScale);
+    else regroup(1, ringScale());
     const maxCap = links.reduce((m, l) => Math.max(m, l.c._cap || 0), 0);
     const width = l => (maxCap && l.c._cap ? 1.5 + 3.5 * Math.sqrt(l.c._cap / maxCap) : 2);
     const fixedLayout = mode.kind !== 'force';
@@ -2779,10 +2800,10 @@ Incoming: ${st.in} flow${st.in === 1 ? '' : 's'}, ${fmtBw(st.inT) || '0 Mbps'}</
     topoState = {
       nodes, sites: mode.sites, edges: links, sim, zoom, redraw: ticked, resize: sized, transform: null, nodesByName: new Map(plan.nodes.map(n => [n.Name, n])),
       placement: mode.placement || new Map(), layout: mode,
-      groupScale: topoGroupScale,
+      groupScale: ringScale(),
       regroup: () => {
         regroup(topoState.groupScale);
-        topoState.groupScale = topoGroupScale;
+        topoState.groupScale = ringScale();
         if (fixedLayout) spreadLinks(links, nodes);
         ticked();
         sized();
@@ -3325,12 +3346,17 @@ Incoming: ${st.in} flow${st.in === 1 ? '' : 's'}, ${fmtBw(st.inT) || '0 Mbps'}</
   function fitTopology() {
     const svgEl = $('topo');
     if (!svgEl || !topoState || !topoState.nodes.length) return;
-    const boxes = topoState.bounds ? topoState.bounds() : [...topoState.nodes.map(n => ({ x: n.x, y: n.y, r: 0 })), ...topoState.sites.map(s => { const c = siteHaloCircle(s); return { x: c.x, y: c.y, r: c.r + 14 * topoNodeScale }; })];
+    const all = topoState.bounds ? topoState.bounds() : [...topoState.nodes.map(n => ({ x: n.x, y: n.y, r: 0 })), ...topoState.sites.map(s => { const c = siteHaloCircle(s); return { x: c.x, y: c.y, r: c.r + 14 * topoNodeScale }; })];
+    const boxes = all.filter(b => Number.isFinite(b.x) && Number.isFinite(b.y) && Number.isFinite(b.r));
+    if (!boxes.length) return;
     const [x0, x1, y0, y1] = boxes.reduce(([a, b, c, d], n) => [Math.min(a, n.x - n.r), Math.max(b, n.x + n.r), Math.min(c, n.y - n.r), Math.max(d, n.y + n.r)], [Infinity, -Infinity, Infinity, -Infinity]);
     const pad = 50;
     const W = svgEl.clientWidth || 1200;
     const H = svgEl.clientHeight || 700;
     const k = Math.min(2, W / (x1 - x0 + 2 * pad), H / (y1 - y0 + 2 * pad));
+    // A widely spread layout may need to fit below the usual minimum zoom; keep room to zoom out further.
+    const [kMin, kMax] = topoState.zoom.scaleExtent();
+    if (k < kMin * 2) topoState.zoom.scaleExtent([k / 2, kMax]);
     const t = d3.zoomIdentity.translate(W / 2, H / 2).scale(k).translate(-(x0 + x1) / 2, -(y0 + y1) / 2);
     d3.select(svgEl).call(topoState.zoom.transform, t);
   }
@@ -3565,7 +3591,7 @@ Incoming: ${st.in} flow${st.in === 1 ? '' : 's'}, ${fmtBw(st.inT) || '0 Mbps'}</
         else topoHiddenAlgos.add(e.target.dataset.algo);
         render();
         break;
-      case 'topo-groups': topoGroups = e.target.checked; topoState = null; render(); break;
+      case 'topo-own-xy': topoOwnXY = e.target.checked; topoState = null; render(); break;
       case 'topo-directional': topoDirectional = e.target.checked; render(); break;
       case 'show-empty-raw': showEmptyRawTables = e.target.checked; render(); break;
       default: break;
@@ -3589,9 +3615,15 @@ Incoming: ${st.in} flow${st.in === 1 ? '' : 's'}, ${fmtBw(st.inT) || '0 Mbps'}</
       return;
     }
     if (e.target.dataset.action === 'topo-group-scale') {
-      topoGroupScale = Math.max(0.1, Math.min(3, Number(e.target.value) || 1));
-      $('topoGroupScaleValue').textContent = scaleLabel(topoGroupScale);
-      if (topoState && topoState.regroup) topoState.regroup();
+      const wasGrouped = topoGrouped();
+      const v = Number(e.target.value);
+      topoGroupScale = Number.isFinite(v) ? Math.max(0, Math.min(3, v)) : 1;
+      $('topoGroupScaleValue').textContent = groupScaleLabel(topoGroupScale);
+      if (wasGrouped !== topoGrouped()) {
+        topoState = null;
+        render();
+        $('topoGroupScale')?.focus();
+      } else if (topoState && topoState.regroup) topoState.regroup();
       return;
     }
     if (e.target.dataset.action === 'topo-node-scale') {

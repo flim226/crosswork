@@ -286,9 +286,9 @@ async function makeGeoOutlierDb() {
   const SQL = await initSqlJs();
   const d = new SQL.Database();
   d.run('CREATE TABLE Sites (Name TEXT, Longitude REAL, Latitude REAL)');
-  d.run("INSERT INTO Sites VALUES ('SA', 0, 50), ('SB', 10, 40)");
+  d.run("INSERT INTO Sites VALUES ('SA', 0, 50), ('SB', 10, 40), ('SC', 50, 0)");
   d.run('CREATE TABLE Nodes (Name TEXT, Site TEXT, Longitude REAL, Latitude REAL)');
-  d.run("INSERT INTO Nodes VALUES ('A1', 'SA', NULL, NULL), ('A2', 'SA', 120, -30), ('B1', 'SB', NULL, NULL), ('Z', 'SB', 0, 0)");
+  d.run("INSERT INTO Nodes VALUES ('A1', 'SA', NULL, NULL), ('A2', 'SA', 120, -30), ('B1', 'SB', NULL, NULL), ('Z', 'SB', 0, 0), ('C1', 'SC', -120, 60)");
   d.run('CREATE TABLE Circuits (Name TEXT, NodeA TEXT, InterfaceA TEXT, NodeB TEXT, InterfaceB TEXT)');
   d.run("INSERT INTO Circuits VALUES ('1', 'A1', 'a', 'B1', 'a'), ('2', 'A2', 'b', 'Z', 'b')");
   const p = join(work, 'geo-outlier.db');
@@ -1047,6 +1047,24 @@ try {
     await setNodeScale(1);
     await setGroupScale(1);
 
+    await page.click('#topoOwnXY');
+    const ownPos = await nodePositions(page);
+    const ownHalos = await siteHalos(page);
+    const ownTethers = await page.$$('#topo .site-tether');
+    const ownTip = await page.$eval('#topo .node[data-name="U1"] circle', el => {
+      el.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX: 10, clientY: 10 }));
+      return document.getElementById('topoTip').textContent.replace(/\s+/g, ' ').trim();
+    });
+    // With U1 on the main canvas again, the frame spans EU (100, 100) to SG (400, 300) as well as U1 (300, 50).
+    const oEu = ownHalos['EU (2)'];
+    const oSg = ownHalos['SG (1)'];
+    const oAt = (fx, fy) => ({ x: oEu.x + fx * (oSg.x - oEu.x), y: oEu.y + fy * (oSg.y - oEu.y) });
+    check(dist(ownPos.U1, oAt(2 / 3, -1 / 4)) < 1e-6 && dist(ownPos.U2, oAt(0, 1)) < 1e-6 && ownTethers.length === 1 && /Node X\/Y first/.test(await page.$eval('#topoNote', n => n.textContent)),
+      `Node X/Y first keeps U1 at its own X/Y, tethered to its far site, and puts U2 on the site (U1 ${ownPos.U1})`);
+    check(/Position: own X\/Y in plot layout Default, outside the halo of site US/.test(ownTip), `the tooltip explains it (${ownTip})`);
+    await page.click('#topoOwnXY');
+    check(sameJson(await nodePositions(page), pos), 'unticking Node X/Y first restores the site rings');
+
     const siteTip = sel => page.$eval(sel, el => {
       el.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX: 10, clientY: 10 }));
       return document.getElementById('topoTip').textContent.replace(/\s+/g, ' ').trim();
@@ -1095,9 +1113,11 @@ try {
     gPos = await nodePositions(page);
     check(Math.abs(dist(gPos.P1, geo.eu) - 2.5 * dist(pos.P1, geo.eu)) < 1e-6 && Math.abs((await siteHalos(page))['EU (2)'].r - ((geo.eu.r - 26) * 2.5 + 26)) < 1e-6,
       'Group size also spreads the rings in the geographic layout');
-    await page.click('#topoGroups');
-    check(!(await page.$('#topoGroupScale')), 'Group size is hidden while Show Groups is on');
-    await page.click('#topoGroups');
+    await setGroupScale(0);
+    check(!(await page.$('#topoGroups')) && (await page.$$('#topo .site-node')).length === 4 && await page.$eval('#topoGroupScaleValue', el => el.textContent) === 'site view'
+      && await page.$eval('#topoGroupScale', el => el.min) === '0',
+    'Group size 0 draws one node per site, replacing the Show Groups checkbox');
+    await setGroupScale(2.5);
     const regrouped = await nodePositions(page);
     check(Math.abs(dist(regrouped.P1, geo.eu) - 2.5 * dist(pos.P1, geo.eu)) < 1e-6 && await page.$eval('#topoGroupScale', el => el.value) === '2.5',
       'a fresh layout applies the current Group size');
@@ -1157,7 +1177,7 @@ try {
     page.off('request', serveMap);
     await page.setRequestInterception(false);
 
-    await page.click('#topoGroups');
+    await setGroupScale(0);
     const groupedPos = await nodePositions(page);
     const groupedEdges = await page.$$eval('#topo .edge', es => es.map(e => [...e.classList].find(c => c.startsWith('u-'))));
     check(sameJson(Object.keys(groupedPos).sort(), ['Q', 'site:EU', 'site:SG', 'site:US', 'site:XX']) && (await page.$$('#topo .site')).length === 0,
@@ -1191,16 +1211,16 @@ try {
     check(sameJson(filtered, ['FR', '2 / 7']), `double-clicking a group lists its nodes (${filtered.join(' → ')})`);
     await page.$eval('#filterText', el => { el.value = ''; el.dispatchEvent(new Event('input', { bubbles: true })); });
     await page.click('[data-tab="topology"]');
-    check(await page.$eval('#topoGroups', el => el.checked) && (await page.$$('#topo .site-node')).length === 4, 'Show Groups stays on when returning to the tab');
-    await page.click('#topoGroups');
-    check((await page.$$('#topo .site-node')).length === 0 && (await page.$$('#topo .site')).length === 4, 'unticking Show Groups restores individual nodes and halos');
+    check(await page.$eval('#topoGroupScale', el => el.value) === '0' && (await page.$$('#topo .site-node')).length === 4, 'Group size 0 is kept when returning to the tab');
+    await setGroupScale(1);
+    check((await page.$$('#topo .site-node')).length === 0 && (await page.$$('#topo .site')).length === 4, 'raising Group size from 0 restores individual nodes and halos');
 
     await page.select('#topoLayout', 'force');
     const forceHalos = await siteHalos(page);
     const fPos = await nodePositions(page);
     const euRing = ['P1', 'P2'].map(m => dist(fPos[m], forceHalos['EU (2)']));
-    check(sameJson(Object.keys(forceHalos).sort(), ['EU (2)', 'SG (1)', 'US (2)', 'XX (1)']) && euRing.every(v => Math.abs(v - 40) < 0.5) && Boolean(await page.$('#topoGroups')),
-      `force-directed mode keeps the plot layout's site rings, moved as one, and offers Show Groups (${Object.keys(forceHalos).join(', ')}; EU radii ${euRing.map(v => v.toFixed(1))})`);
+    check(sameJson(Object.keys(forceHalos).sort(), ['EU (2)', 'SG (1)', 'US (2)', 'XX (1)']) && euRing.every(v => Math.abs(v - 40) < 0.5) && Boolean(await page.$('#topoGroupScale')),
+      `force-directed mode keeps the plot layout's site rings, moved as one, and offers Group size (${Object.keys(forceHalos).join(', ')}; EU radii ${euRing.map(v => v.toFixed(1))})`);
     await checkNoCsp(page);
     check(events.errors.length === 0, `no page errors ${events.errors.join(' | ')}`);
     await page.close();
@@ -1273,7 +1293,7 @@ try {
     check(sameJson(ghosts, ['129:D', '130:D', '131:D']), `nodes outside an algorithm are drawn as ghosts (${ghosts.join(', ')})`);
     const pillars = await page.$$eval('#topo .fa-pillar', ps => ps.map(p => p.dataset.name).sort().join(''));
     check(pillars === 'AAAABBBBCCCCD', `pillars join each member node's copies across panes; D only links the baseline to 128 (${pillars})`);
-    check(!(await page.$('#topoDirectional')) && !(await page.$('#topoGroups')) && Boolean(await page.$('#topoPaneGap')) && Boolean(await page.$('#topoCurve')),
+    check(!(await page.$('#topoDirectional')) && !(await page.$('#topoGroupScale')) && Boolean(await page.$('#topoPaneGap')) && Boolean(await page.$('#topoCurve')),
       '2D-only controls are hidden; Pane spacing and Curvature are shown');
 
     const nodeAt = (algo, n) => page.$eval(`#topo .fa-node[data-algo="${algo}"][data-name="${n}"]`, g => g.getAttribute('transform').match(/translate\(([-\d.e]+),([-\d.e]+)\)/).slice(1).map(Number));
@@ -1488,12 +1508,15 @@ try {
     const sa = halos['SA (2)'];
     const sb = halos['SB (2)'];
     const d = (p, c) => Math.hypot(p[0] - c.x, p[1] - c.y);
-    check(Math.abs(d(pos.A1, sa)) < 1e-6 && Math.abs(sa.r - 26) < 1e-6 && tethers.length === 1 && d(tethers[0], { x: pos.A2[0], y: pos.A2[1] }) < 1e-6
+    check(Math.abs(d(pos.A1, sa)) < 1e-6 && Math.abs(sa.r - 26) < 1e-6 && tethers.length === 2 && d(tethers[0], { x: pos.A2[0], y: pos.A2[1] }) < 1e-6
       && Math.abs(d(tethers[0].slice(2), sa) - sa.r) < 1e-6,
-    `a member far from its site keeps its longitude/latitude outside the halo, tethered to it (${tethers.length} tether)`);
+    `a member far from its site keeps its longitude/latitude outside the halo, tethered to it (${tethers.length} tethers)`);
     check(Math.abs(d(pos.B1, sb) - 40) < 1e-6 && Math.abs(d(pos.Z, sb) - 40) < 1e-6, 'a node at 0, 0 counts as unlocated and rings its site');
+    const sc = halos['SC (1)'];
+    const zoomT = await page.$eval('#topo > g', g => g.getAttribute('transform'));
+    check(sc && Number.isFinite(sc.x) && Math.abs(sc.r - 26) < 1e-6 && !/NaN/.test(zoomT), `a site whose only member is far away keeps a small halo at its location, and Fit stays finite (${zoomT})`);
     const note = await page.$eval('#topoNote', n => n.textContent);
-    check(/\(4 of 4 nodes; 3 in rings at their site's location across 2 sites; 1 outside their site's halo, being far from it\)/.test(note), `the note counts outliers (${note.slice(0, 150)})`);
+    check(/\(5 of 5 nodes; 3 in rings at their site's location across 3 sites; 2 outside their site's halo, being far from it\)/.test(note), `the note counts outliers (${note.slice(0, 150)})`);
     const tip = await page.$eval('#topo .node[data-name="A2"] circle', el => {
       el.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX: 10, clientY: 10 }));
       return document.getElementById('topoTip').textContent.replace(/\s+/g, ' ').trim();
@@ -1545,10 +1568,10 @@ try {
     await page.select('#topoLayout', 'force');
     ({ halos, r } = await radii());
     check(sameJson(Object.keys(halos).sort(), ['S1 (3)', 'S2 (2)']) && ring(r, 80), `force-directed layout rings the nodes without a plot position (${Object.keys(halos).join(', ')}; radii ${r.map(v => v.toFixed(1))})`);
-    await page.click('#topoGroups');
+    await page.$eval('#topoGroupScale', el => { el.value = '0'; el.dispatchEvent(new Event('input', { bubbles: true })); });
     const grouped = Object.keys(await nodePositions(page)).sort();
-    check(sameJson(grouped, ['C', 'site:S1', 'site:S2']), `Show Groups in force-directed draws one node per floating site (${grouped.join(', ')})`);
-    await page.$eval('#topoGroupScale', el => { el.value = '1'; el.dispatchEvent(new Event('input', { bubbles: true })); }).catch(() => {});
+    check(sameJson(grouped, ['C', 'site:S1', 'site:S2']), `Group size 0 in force-directed draws one node per floating site (${grouped.join(', ')})`);
+    await page.$eval('#topoGroupScale', el => { el.value = '1'; el.dispatchEvent(new Event('input', { bubbles: true })); });
     check(events.errors.length === 0, `no page errors ${events.errors.join(' | ')}`);
     await page.close();
   }
