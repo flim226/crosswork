@@ -228,6 +228,7 @@ body.topo-max .topo-wrap svg { height: 100%; }
 .topo-wrap svg.node-hover .node.hover .node-circle, .topo-wrap svg.node-hover .node.nb .node-circle { stroke: var(--hl); }
 .topo-wrap svg.node-hover .node.hover .node-circle { fill: #12405a; stroke-width: 3; }
 .site-halo { fill: rgba(93, 182, 255, .06); stroke: var(--line); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.site-tether { stroke: var(--line); stroke-width: 1; stroke-dasharray: 2 3; opacity: .7; pointer-events: none; }
 .site-node .node-circle { fill: #18304d; stroke-width: 2.5; }
 .site-count { fill: var(--muted); font-size: 10px; pointer-events: none; }
 .site-label { fill: var(--muted); font-size: 11px; font-weight: 600; pointer-events: none; }

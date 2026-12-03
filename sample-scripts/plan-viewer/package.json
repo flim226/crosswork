@@ -7,7 +7,7 @@
   "scripts": {
     "build": "node build.mjs",
     "lint": "npm run lint:js && npm run lint:html",
-    "lint:js": "eslint .",
+    "lint:js": "eslint . && node scripts/lint-app.mjs",
     "lint:html": "html-validate src/template.html plan-viewer.html",
     "test": "node test/smoke.mjs",
     "check": "npm run lint:js && npm run build && npm run lint:html && npm audit && npm test"
@@ -22,6 +22,7 @@
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
+    "esbuild": "0.28.2",
     "eslint": "10.14.0",
     "eslint-plugin-no-unsanitized": "4.1.5",
     "globals": "17.14.0",
