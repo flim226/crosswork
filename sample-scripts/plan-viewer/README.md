@@ -118,7 +118,7 @@ Plan files are treated as untrusted input.
 | Zip handling | Only `network.db` and `version.dat` are extracted. Entry count, offsets, declared vs. actual size (zip-bomb guard), encryption flag and CRC-32 are all checked. |
 | Text plans | Must be valid UTF-8. They are parsed as plain data and loaded with parameterised inserts into a fresh in-memory database, which is then made read-only. Table and column names are quoted as identifiers. Rows outside a `<Table>` section are rejected. |
 | CSV export | Cells starting with `=`, `+`, `-`, `@`, tab or CR are prefixed with `'` to prevent spreadsheet formula injection. |
-| Supply chain | sql.js, D3 and MapLibre GL JS are pinned to exact versions, verified by the npm lockfile integrity hash, and the build fails if the installed versions differ. D3's prebuilt bundle (`d3.min.js`) is inlined as is; the app never calls its HTML or CSV-parsing functions, and the CSP and Trusted Types would block their `innerHTML` and `new Function` uses. MapLibre's ES module is inlined as a module script with its export list replaced by a `maplibregl` global holding only `Map` and `setWorkerUrl`; its worker is embedded as base64 and its stylesheet is inlined. The app creates no popups or controls, so MapLibre's only `innerHTML` use (`Popup.setHTML`) is never reached. The build records the WASM SHA-256 in the page's `<meta name="generator">`. |
+| Supply chain | sql.js, D3 and MapLibre GL JS are pinned to exact versions, verified by the npm lockfile integrity hash, and the build fails if the installed versions differ. D3 is bundled from the pinned package with [esbuild](https://esbuild.github.io) (also pinned), keeping only the functions the app names (`d3.select`, `d3.zoom`, …, listed in the bundle's first line with D3's copyright), so its HTML and CSV-parsing functions are not even included. MapLibre's ES module is inlined as a module script with its export list replaced by a `maplibregl` global holding only `Map` and `setWorkerUrl`; its worker is embedded gzip-compressed as base64, and its stylesheet is inlined. The sql.js WASM is embedded the same way; both are unpacked in memory with the browser's `DecompressionStream`, so neither runs as a script. The app creates no popups or controls, so MapLibre's only `innerHTML` use (`Popup.setHTML`) is never reached. The build records the WASM SHA-256 in the page's `<meta name="generator">`. |
 
 A `<meta>` CSP cannot set `frame-ancestors`. If you host the viewer on a web server, also send `Content-Security-Policy: frame-ancestors 'none'` and `X-Content-Type-Options: nosniff` as HTTP headers.
 
@@ -130,8 +130,10 @@ A `<meta>` CSP cannot set `frame-ancestors`. If you host the viewer on a web ser
 |------|---------|
 | `src/template.html` | Page skeleton with build placeholders |
 | `src/styles.css` | Styles |
-| `src/app.js` | Application logic |
-| `build.mjs` | Inlines sources, sql.js, D3 and MapLibre into `plan-viewer.html` and computes CSP hashes |
+| `src/app/*.js` | Application logic, in sections that the build joins in file-name order into one strict-mode function (they share its scope) |
+| `scripts/app-source.mjs` | Joins `src/app/*.js` |
+| `scripts/lint-app.mjs` | Lints the joined app and reports problems at each section file's own line |
+| `build.mjs` | Inlines the app, styles, sql.js, a D3 subset and MapLibre into `plan-viewer.html`, gzips the embedded WASM and map worker, and computes CSP hashes |
 | `test/smoke.mjs` | Headless Chrome functional and security tests |
 
 ```bash

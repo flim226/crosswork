@@ -1,6 +1,9 @@
-// Builds the single-file, offline plan-viewer.html from src/ and the pinned sql.js package.
+// Builds the single-file, offline plan-viewer.html from src/ (the app joined from src/app/*.js) and the pinned packages.
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
+import { gzipSync } from 'node:zlib';
+import { build as esbuild } from 'esbuild';
+import { joinApp } from './scripts/app-source.mjs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -36,11 +39,20 @@ const maplibreExports = code => {
 
 const wasm = read('node_modules/sql.js/dist/sql-wasm.wasm');
 const sqljs = vendor('node_modules/sql.js/dist/sql-wasm.js');
-const d3js = vendor('node_modules/d3/dist/d3.min.js');
+const { code: app } = joinApp(root);
+
+// Only the d3 functions the app names (d3.select, d3.zoom, …) are bundled, under the same global and copyright.
+const d3Names = [...new Set([...app.matchAll(/\bd3\.([A-Za-z_$][\w$]*)/g)].map(m => m[1]))].sort();
+const d3Notice = read('node_modules/d3/dist/d3.min.js').toString('utf8').split('\n')[0];
+if (!/^\/\/ https:\/\/d3js\.org v/.test(d3Notice)) throw new Error('d3.min.js: copyright line not found');
+const d3Bundle = await esbuild({
+  stdin: { contents: `export { ${d3Names.join(', ')} } from 'd3';`, resolveDir: root, loader: 'js' },
+  bundle: true, format: 'iife', globalName: 'd3', minify: true, legalComments: 'none', target: 'es2020', write: false, logLevel: 'error',
+});
+const d3js = `${d3Notice} (subset: ${d3Names.join(', ')})\n${d3Bundle.outputFiles[0].text}`.replace(/<\/script/gi, '<\\/script');
 const maplibre = maplibreExports(vendor('node_modules/maplibre-gl/dist/maplibre-gl.mjs').trim());
 const maplibreWorker = Buffer.from(stripSourceMap(read('node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs').toString('utf8')));
 const maplibreCss = stripSourceMap(read('node_modules/maplibre-gl/dist/maplibre-gl.css').toString('utf8'));
-const app = read('src/app.js').toString('utf8');
 const style = `${maplibreCss.trim()}\n${read('src/styles.css').toString('utf8')}`;
 const template = read('src/template.html').toString('utf8');
 
@@ -78,11 +90,12 @@ const replacements = {
   CSP: csp,
   BUILD_INFO: buildInfo,
   STYLE: styleBlock,
-  SQLJS_WASM_BASE64: wasm.toString('base64'),
+  // The binaries are gzipped; the app unpacks them with the browser's DecompressionStream.
+  SQLJS_WASM_BASE64: gzipSync(wasm, { level: 9 }).toString('base64'),
   SQLJS: sqljsBlock,
   D3: d3Block,
   MAPLIBRE: maplibreBlock,
-  MAPLIBRE_WORKER_BASE64: maplibreWorker.toString('base64'),
+  MAPLIBRE_WORKER_BASE64: gzipSync(maplibreWorker, { level: 9 }).toString('base64'),
   APP: appBlock,
 };
 
