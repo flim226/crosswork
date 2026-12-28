@@ -72,6 +72,25 @@ nohup python3 change_police_rate.py --interval 300 >/dev/null 2>&1 &
 kill %1        # SIGTERM; the script stops at the next opportunity
 ```
 
+### Self-contained zip
+
+`change_police_rate.zip` bundles the script with Netmiko and all of its dependencies for **Linux x86_64** (glibc 2.17 or later, CPython 3.9.2–3.14), so no `pip install` is needed on the target host:
+
+```bash
+python3 change_police_rate.zip --once
+# or: chmod +x change_police_rate.zip && ./change_police_rate.zip --once
+```
+
+Python cannot load compiled modules (cryptography, bcrypt, PyNaCl, cffi) from inside a zip, so on first run the bundled libraries are extracted to `~/.cache/change_police_rate/<build-id>/` (override with `CPR_CACHE_DIR`). Later runs reuse that directory. The bundled versions are listed in `requirements.lock` inside the zip.
+
+To rebuild it (from any OS with Python 3.9+ and internet access):
+
+```bash
+./build_zip.sh
+# Other targets, for example Linux aarch64:
+PLATFORMS="manylinux2014_aarch64 manylinux_2_28_aarch64" ./build_zip.sh
+```
+
 ### Options
 
 | Option | Default | Description |
