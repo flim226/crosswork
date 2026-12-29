@@ -18,7 +18,8 @@ const securityRules = {
 };
 
 export default [
-  { ignores: ['node_modules/', 'plan-viewer.html'] },
+  // The app fragments share one scope; scripts/lint-app.mjs lints them joined, under the src/**/*.js rules.
+  { ignores: ['node_modules/', 'plan-viewer.html', 'src/app/'] },
   js.configs.recommended,
   {
     files: ['src/**/*.js'],
@@ -42,7 +43,7 @@ export default [
     },
   },
   {
-    files: ['*.mjs', 'test/**/*.mjs'],
+    files: ['*.mjs', 'scripts/**/*.mjs', 'test/**/*.mjs'],
     languageOptions: {
       ecmaVersion: 2024,
       sourceType: 'module',

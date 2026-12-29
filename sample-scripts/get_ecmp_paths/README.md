@@ -33,8 +33,8 @@ python get_ecmp_paths.py -s <source_ip> -d <destination_ip> -c <color> [OPTIONS]
 
 | Argument | Description |
 |----------|-------------|
-| `-s`, `--source` | Source IP address (IPv4 or IPv6) |
-| `-d`, `--destination` | Destination IP address (IPv4 or IPv6) |
+| `-s`, `--source` | Source IPv6 address (SRv6 node) |
+| `-d`, `--destination` | Destination IPv6 address (SRv6 node) |
 | `-c`, `--color` | SR-TE color value (integer) |
 
 ### Optional Arguments
@@ -52,48 +52,38 @@ python get_ecmp_paths.py -s <source_ip> -d <destination_ip> -c <color> [OPTIONS]
 
 ## Workflow
 
-1. **Validate Inputs** — Validates that the source and destination are well-formed IPv4 or IPv6 addresses.
+1. **Validate Inputs** — Validates that the source and destination are well-formed IPv6 addresses.
 2. **Authenticate** — Uses `--jwt` when given. Otherwise, when `--username` and `--password` are also omitted, uses a non-empty `~/.crosswork/<ip>.jwt`. A missing or empty file, or either credential flag, falls back to CLI flags, then `CW_USERNAME` / `CW_PASSWORD`, then a prompt, and exchanges those credentials for a JWT.
-3. **Build gRPC Request** — Encodes source/destination IPs into the Path Analytics protobuf format (IPv4 as uint32, IPv6 as base64-encoded bytes) and includes the SR-TE color.
+3. **Build gRPC Request** — Encodes source/destination IPs into the Path Analytics protobuf format (base64-encoded 16-byte IPv6 values) and includes the SR-TE color.
 4. **Invoke grpcurl** — Calls the `rca.analytics.PathAnalytics/GetPaths` gRPC service via the `grpcurl` CLI tool with the JWT token for authorization.
 5. **Display Results** — Parses the JSON response and renders a tabular report showing each ECMP path with per-hop link details, or prints raw `grpcurl` output if `--raw` is specified.
 6. **Generate Graph** *(optional)* — If `--graph` is specified, builds a Graphviz directed graph of the topology with labelled edges (metric, delay, bandwidth) and renders it to the given file. Source and destination nodes are highlighted in green and red respectively.
 
 ## Examples
 
-**Basic ECMP path query (IPv4):**
+**Basic ECMP path query:**
 ```bash
-python get_ecmp_paths.py -s 199.20.53.72 -d 199.20.53.71 -c 131
-```
-
-**Query with custom Crosswork IP:**
-```bash
-python get_ecmp_paths.py -s 199.20.53.72 -d 199.20.53.71 -c 131 --ip 10.56.112.158
-```
-
-**IPv6 source and destination:**
-```bash
-python get_ecmp_paths.py -s 2001:db8::1 -d 2001:db8::2 -c 100
+python get_ecmp_paths.py -s 2001:db8::1 -d 2001:db8::2 -c 100 --ip 10.56.112.158
 ```
 
 **Raw grpcurl output for debugging:**
 ```bash
-python get_ecmp_paths.py -s 2001:db8::1 -d 2001:db8::2 -c 100 --raw
+python get_ecmp_paths.py -s 2001:db8::1 -d 2001:db8::2 -c 100 --ip 10.56.112.158 --raw
 ```
 
 **Custom port and credentials:**
 ```bash
-python get_ecmp_paths.py -s 199.20.53.72 -d 199.20.53.71 -c 131 --port 30604 -u operator -p secret
+python get_ecmp_paths.py -s 2001:db8::1 -d 2001:db8::2 -c 100 --ip 10.56.112.158 --port 30604 -u operator -p secret
 ```
 
 **Generate a PNG topology graph:**
 ```bash
-python get_ecmp_paths.py -s 199.20.53.72 -d 199.20.53.71 -c 131 --graph topology.png
+python get_ecmp_paths.py -s 2001:db8::1 -d 2001:db8::2 -c 100 --ip 10.56.112.158 --graph topology.png
 ```
 
 **Generate an SVG topology graph:**
 ```bash
-python get_ecmp_paths.py -s 199.20.53.72 -d 199.20.53.71 -c 131 --graph topology.svg
+python get_ecmp_paths.py -s 2001:db8::1 -d 2001:db8::2 -c 100 --ip 10.56.112.158 --graph topology.svg
 ```
 
 ## API Endpoints Used
@@ -113,8 +103,8 @@ In the default (non-raw) mode, each path entry is displayed as a table with the 
 | Hop | Hop number along the path |
 | From | Local node name |
 | To | Remote node name |
-| Interface Address | IPv4/IPv6 address of the local interface |
-| Neighbor Address | IPv4/IPv6 address of the remote interface |
+| Interface Address | IPv6 address of the local interface |
+| Neighbor Address | IPv6 address of the remote interface |
 | Metric | IGP metric for the link |
 | Delay | Minimum unidirectional delay (µs / ms / s) |
 | Bandwidth | Maximum link bandwidth (bps / Kbps / Mbps / Gbps / Tbps) |
@@ -171,8 +161,7 @@ The graph shows the three ECMP paths from Stuttgart-64 to Napoli-50 via Paris-66
 ## Notes
 
 - SSL certificate verification is disabled to support self-signed certificates.
-- The default Crosswork IP, username, and password are hardcoded as constants at the top of the script for lab/demo convenience. Override them with CLI arguments for production use.
-- Both IPv4 and IPv6 addresses are supported. IPv4 addresses are encoded as unsigned 32-bit integers; IPv6 addresses are base64-encoded 16-byte values.
+- Path Analytics supports SRv6 only, so source and destination must be IPv6 addresses. They are sent as base64-encoded 16-byte values.
 - The `pa.protoset` file must be present in the working directory (or specified via `--protoset`). This file contains the compiled protobuf service definitions for Path Analytics.
 - Default port is **30603** for both REST authentication and gRPC API calls.
 - Use `--raw` mode for debugging to see the full gRPC request/response exchange.

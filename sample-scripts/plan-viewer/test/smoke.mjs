@@ -263,6 +263,56 @@ async function makeL1Db() {
   return p;
 }
 
+// Sites with no location anywhere: A1–A3 in S1 and B2 in S2 have no X/Y, B1 and C do.
+async function makeFloatingSiteDb() {
+  const SQL = await initSqlJs();
+  const d = new SQL.Database();
+  d.run('CREATE TABLE Sites (Name TEXT)');
+  d.run("INSERT INTO Sites VALUES ('S1'), ('S2')");
+  d.run('CREATE TABLE Nodes (Name TEXT, Site TEXT)');
+  d.run("INSERT INTO Nodes VALUES ('A1', 'S1'), ('A2', 'S1'), ('A3', 'S1'), ('B1', 'S2'), ('B2', 'S2'), ('C', NULL)");
+  d.run('CREATE TABLE Circuits (Name TEXT, NodeA TEXT, InterfaceA TEXT, NodeB TEXT, InterfaceB TEXT)');
+  d.run("INSERT INTO Circuits VALUES ('1', 'A1', 'a', 'C', 'a'), ('2', 'A2', 'b', 'B1', 'b'), ('3', 'B2', 'c', 'C', 'c'), ('4', 'A3', 'd', 'A1', 'd')");
+  d.run('CREATE TABLE PlotLayoutElements (PlotLayoutName TEXT, ElementSite TEXT, ElementNode TEXT, ElementInterface TEXT, ElementL1Node TEXT, X REAL, Y REAL)');
+  d.run("INSERT INTO PlotLayoutElements VALUES ('Default', NULL, 'C', NULL, NULL, 0, 0), ('Default', NULL, 'B1', NULL, NULL, 400, 200)");
+  const p = join(work, 'floating-sites.db');
+  writeFileSync(p, d.export());
+  d.close();
+  return p;
+}
+
+// Geographic outlier: A2 is far from its site SA; Z's 0, 0 is a placeholder, so it rings SB with B1.
+async function makeGeoOutlierDb() {
+  const SQL = await initSqlJs();
+  const d = new SQL.Database();
+  d.run('CREATE TABLE Sites (Name TEXT, Longitude REAL, Latitude REAL)');
+  d.run("INSERT INTO Sites VALUES ('SA', 0, 50), ('SB', 10, 40), ('SC', 50, 0)");
+  d.run('CREATE TABLE Nodes (Name TEXT, Site TEXT, Longitude REAL, Latitude REAL)');
+  d.run("INSERT INTO Nodes VALUES ('A1', 'SA', NULL, NULL), ('A2', 'SA', 120, -30), ('B1', 'SB', NULL, NULL), ('Z', 'SB', 0, 0), ('C1', 'SC', -120, 60)");
+  d.run('CREATE TABLE Circuits (Name TEXT, NodeA TEXT, InterfaceA TEXT, NodeB TEXT, InterfaceB TEXT)');
+  d.run("INSERT INTO Circuits VALUES ('1', 'A1', 'a', 'B1', 'a'), ('2', 'A2', 'b', 'Z', 'b')");
+  const p = join(work, 'geo-outlier.db');
+  writeFileSync(p, d.export());
+  d.close();
+  return p;
+}
+
+// Geographic data for some nodes only: A by its site, B by its own lat/long, N has neither.
+async function makePartialGeoDb() {
+  const SQL = await initSqlJs();
+  const d = new SQL.Database();
+  d.run('CREATE TABLE Sites (Name TEXT, Longitude REAL, Latitude REAL)');
+  d.run("INSERT INTO Sites VALUES ('SA', 0, 50), ('SX', NULL, NULL)");
+  d.run('CREATE TABLE Nodes (Name TEXT, Site TEXT, Longitude REAL, Latitude REAL)');
+  d.run("INSERT INTO Nodes VALUES ('A', 'SA', NULL, NULL), ('B', NULL, 10, 40), ('N', 'SX', NULL, NULL)");
+  d.run('CREATE TABLE Circuits (Name TEXT, NodeA TEXT, InterfaceA TEXT, NodeB TEXT, InterfaceB TEXT)');
+  d.run("INSERT INTO Circuits VALUES ('an', 'A', 'x', 'N', 'x'), ('bn', 'B', 'y', 'N', 'y')");
+  const p = join(work, 'partial-geo.db');
+  writeFileSync(p, d.export());
+  d.close();
+  return p;
+}
+
 // Plot layout where A–B runs through M, A–M has six parallel circuits, and C–B / D–B nearly coincide.
 async function makeSpreadDb() {
   const SQL = await initSqlJs();
@@ -939,7 +989,8 @@ try {
     let pos = await nodePositions(page);
     let halos = await siteHalos(page);
     const plotNote = await page.$eval('#topoNote', el => el.textContent);
-    check(sameJson(Object.keys(halos).sort(), ['EU (2)', 'SG (1)', 'US (2)']), `plot layout draws a halo per located site; FR inherits EU (${Object.keys(halos).join(', ')})`);
+    check(sameJson(Object.keys(halos).sort(), ['EU (2)', 'SG (1)', 'US (2)', 'XX (1)']), `plot layout draws a halo per site; FR inherits EU and XX has no location (${Object.keys(halos).join(', ')})`);
+    check(dist(pos.X1, halos['XX (1)']) < 1e-6, 'a node without X/Y whose site has no location sits in its own floating site halo');
     const eu = halos['EU (2)'];
     const sg = halos['SG (1)'];
     check(Math.abs(dist(pos.P1, eu) - dist(pos.P2, eu)) < 1e-6 && dist(pos.P1, eu) > 10 && dist(pos.P1, eu) < eu.r,
@@ -947,12 +998,13 @@ try {
     check(dist(pos.S1, sg) < 1e-6, 'a lone node sits exactly on its site');
     // Raw plot X/Y: EU (100, 100), SG (400, 300), US (100, 300), U1 (300, 50).
     const at = (fx, fy) => ({ x: eu.x + fx * (sg.x - eu.x), y: eu.y + fy * (sg.y - eu.y) });
-    check(dist(pos.U1, at(2 / 3, -1 / 4)) < 1e-6, `a site member with its own X/Y keeps it (${pos.U1})`);
-    check(dist(pos.U2, at(0, 1)) < 1e-6, 'a site member without X/Y sits on its site');
+    // U1's own X/Y is in US's own frame, so it only turns the ring: U1 is its only located member, at angle 0.
     const us = halos['US (2)'];
-    check(Math.abs(us.r - (Math.hypot(pos.U1[0] - pos.U2[0], pos.U1[1] - pos.U2[1]) / 2 + 26)) < 1e-6 && dist(pos.U1, us) + 26 <= us.r + 1e-6 && dist(pos.U2, us) + 26 <= us.r + 1e-6,
-      `the site halo encloses members at their own location (US halo r ${us.r.toFixed(1)})`);
-    check(/6 of 7 nodes; 4 at their site's location across 3 sites/.test(plotNote), `note counts site-placed nodes (${plotNote.match(/\(([^)]*)\)/)?.[1]})`);
+    const usPlot = at(0, 1);
+    check(dist([us.x, us.y], usPlot) < 1e-6 && dist(pos.U1, { x: usPlot.x + 40, y: usPlot.y }) < 1e-6 && dist(pos.U2, { x: usPlot.x - 40, y: usPlot.y }) < 1e-6,
+      `a plot site rings all its members, its members' own X/Y only turning the ring (U1 ${pos.U1}, U2 ${pos.U2})`);
+    check((await page.$$('#topo .site-tether')).length === 0, 'plot layouts draw no outlier tethers');
+    check(/6 of 7 nodes; 5 in rings at their site's location across 3 sites\)\. 1 node without X\/Y is drawn in a ring per site \(1 site with no location\)/.test(plotNote), `note counts site-placed nodes (${plotNote.match(/\(([^)]*)\)/)?.[1]})`);
 
     const setNodeScale = v => page.$eval('#topoNodeScale', (el, val) => { el.value = val; el.dispatchEvent(new Event('input', { bubbles: true })); }, String(v));
     const nodeBox = async () => (await (await page.$('#topo .node[data-name="Q"] circle')).boundingBox()).width;
@@ -977,8 +1029,8 @@ try {
     let gPos = await nodePositions(page);
     const gHalo = (await siteHalos(page))['EU (2)'];
     check(Math.abs(dist(gPos.P1, eu) - 2 * dist(pos.P1, eu)) < 1e-6 && Math.abs(dist(gPos.P2, eu) - 2 * dist(pos.P2, eu)) < 1e-6
-      && Math.abs(gHalo.r - ((eu.r - 26) * 2 + 26)) < 1e-6 && sameJson(gPos.S1, pos.S1) && sameJson(gPos.Q, pos.Q) && sameJson(gPos.U1, pos.U1) && await page.$eval('#topoGroupScaleValue', el => el.textContent) === '2.0×',
-      `Group size 2× doubles the ring around each site and grows its halo, leaving other nodes (and members at their own X/Y) put (EU halo ${eu.r.toFixed(1)} → ${gHalo.r.toFixed(1)})`);
+      && Math.abs(gHalo.r - ((eu.r - 26) * 2 + 26)) < 1e-6 && sameJson(gPos.S1, pos.S1) && sameJson(gPos.Q, pos.Q) && Math.abs(dist(gPos.U1, us) - 80) < 1e-6 && await page.$eval('#topoGroupScaleValue', el => el.textContent) === '2.0×',
+      `Group size 2× doubles the ring around each site and grows its halo, leaving other nodes put (EU halo ${eu.r.toFixed(1)} → ${gHalo.r.toFixed(1)})`);
     await page.click('[data-tab="nodes"]');
     await page.click('[data-tab="topology"]');
     check(sameJson(await nodePositions(page), gPos) && await page.$eval('#topoGroupScale', el => el.value) === '2', 'Group size is kept when returning to the tab');
@@ -994,6 +1046,24 @@ try {
       `Group size and Node size go down to 0.1× (node ${((await nodeBox()) / w1).toFixed(2)}×)`);
     await setNodeScale(1);
     await setGroupScale(1);
+
+    await page.click('#topoOwnXY');
+    const ownPos = await nodePositions(page);
+    const ownHalos = await siteHalos(page);
+    const ownTethers = await page.$$('#topo .site-tether');
+    const ownTip = await page.$eval('#topo .node[data-name="U1"] circle', el => {
+      el.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX: 10, clientY: 10 }));
+      return document.getElementById('topoTip').textContent.replace(/\s+/g, ' ').trim();
+    });
+    // With U1 on the main canvas again, the frame spans EU (100, 100) to SG (400, 300) as well as U1 (300, 50).
+    const oEu = ownHalos['EU (2)'];
+    const oSg = ownHalos['SG (1)'];
+    const oAt = (fx, fy) => ({ x: oEu.x + fx * (oSg.x - oEu.x), y: oEu.y + fy * (oSg.y - oEu.y) });
+    check(dist(ownPos.U1, oAt(2 / 3, -1 / 4)) < 1e-6 && dist(ownPos.U2, oAt(0, 1)) < 1e-6 && ownTethers.length === 1 && /Node X\/Y first/.test(await page.$eval('#topoNote', n => n.textContent)),
+      `Node X/Y first keeps U1 at its own X/Y, tethered to its far site, and puts U2 on the site (U1 ${ownPos.U1})`);
+    check(/Position: own X\/Y in plot layout Default, outside the halo of site US/.test(ownTip), `the tooltip explains it (${ownTip})`);
+    await page.click('#topoOwnXY');
+    check(sameJson(await nodePositions(page), pos), 'unticking Node X/Y first restores the site rings');
 
     const siteTip = sel => page.$eval(sel, el => {
       el.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX: 10, clientY: 10 }));
@@ -1031,15 +1101,23 @@ try {
     check(Math.abs(dist(pos.P1, geo.eu) - dist(pos.P2, geo.eu)) < 1e-6 && dist(pos.S1, geo.sg) < 1e-6, 'geographic site members ring the site location');
     // Longitude/latitude: EU (2, 48), SG (103.8, 1.3), US (-100, 40), U1 (-80, 30); each axis is scaled linearly.
     const geoAt = (lon, lat) => ({ x: geo.eu.x + ((lon - 2) / 101.8) * (geo.sg.x - geo.eu.x), y: geo.eu.y + ((lat - 48) / -46.7) * (geo.sg.y - geo.eu.y) });
-    check(dist(pos.U1, geoAt(-80, 30)) < 1e-6 && dist(pos.U2, geoAt(-100, 40)) < 1e-6,
-      'in geographic mode a site member keeps its own longitude/latitude, and one without sits on its site');
+    const usAt = geoAt(-100, 40);
+    const u1Own = geoAt(-80, 30);
+    const usHalo = halos['US (2)'];
+    const angleOf = p => Math.atan2(p.y - usAt.y, p.x - usAt.x);
+    check(dist([usHalo.x, usHalo.y], usAt) < 1e-6 && Math.abs(dist(pos.U1, usAt) - 40) < 1e-6 && Math.abs(dist(pos.U2, usAt) - 40) < 1e-6
+      && Math.abs(angleOf({ x: pos.U1[0], y: pos.U1[1] }) - angleOf(u1Own)) < 1e-3,
+    'in geographic mode a site with a member lacking a location rings all of them, turned so U1 points towards its own location');
+    check(dist(pos.X1, halos['XX (1)']) < 1e-6, 'a site with no location is centred on its members\' own longitude/latitude');
     await setGroupScale(2.5);
     gPos = await nodePositions(page);
     check(Math.abs(dist(gPos.P1, geo.eu) - 2.5 * dist(pos.P1, geo.eu)) < 1e-6 && Math.abs((await siteHalos(page))['EU (2)'].r - ((geo.eu.r - 26) * 2.5 + 26)) < 1e-6,
       'Group size also spreads the rings in the geographic layout');
-    await page.click('#topoGroups');
-    check(!(await page.$('#topoGroupScale')), 'Group size is hidden while Show Groups is on');
-    await page.click('#topoGroups');
+    await setGroupScale(0);
+    check(!(await page.$('#topoGroups')) && (await page.$$('#topo .site-node')).length === 4 && await page.$eval('#topoGroupScaleValue', el => el.textContent) === 'site view'
+      && await page.$eval('#topoGroupScale', el => el.min) === '0',
+    'Group size 0 draws one node per site, replacing the Show Groups checkbox');
+    await setGroupScale(2.5);
     const regrouped = await nodePositions(page);
     check(Math.abs(dist(regrouped.P1, geo.eu) - 2.5 * dist(pos.P1, geo.eu)) < 1e-6 && await page.$eval('#topoGroupScale', el => el.value) === '2.5',
       'a fresh layout applies the current Group size');
@@ -1099,10 +1177,10 @@ try {
     page.off('request', serveMap);
     await page.setRequestInterception(false);
 
-    await page.click('#topoGroups');
+    await setGroupScale(0);
     const groupedPos = await nodePositions(page);
     const groupedEdges = await page.$$eval('#topo .edge', es => es.map(e => [...e.classList].find(c => c.startsWith('u-'))));
-    check(sameJson(Object.keys(groupedPos).sort(), ['Q', 'X1', 'site:EU', 'site:SG', 'site:US']) && (await page.$$('#topo .site')).length === 0,
+    check(sameJson(Object.keys(groupedPos).sort(), ['Q', 'site:EU', 'site:SG', 'site:US', 'site:XX']) && (await page.$$('#topo .site')).length === 0,
       `Show Groups draws one node per site and keeps ungrouped nodes (${Object.keys(groupedPos).join(', ')})`);
     check(dist(groupedPos['site:EU'], geo.eu) < 1e-6 && dist(groupedPos['site:SG'], geo.sg) < 1e-6 && dist(groupedPos['site:US'], geoAt(-100, 40)) < 1e-6,
       'group nodes sit at their site location, even when members have their own');
@@ -1133,12 +1211,16 @@ try {
     check(sameJson(filtered, ['FR', '2 / 7']), `double-clicking a group lists its nodes (${filtered.join(' → ')})`);
     await page.$eval('#filterText', el => { el.value = ''; el.dispatchEvent(new Event('input', { bubbles: true })); });
     await page.click('[data-tab="topology"]');
-    check(await page.$eval('#topoGroups', el => el.checked) && (await page.$$('#topo .site-node')).length === 3, 'Show Groups stays on when returning to the tab');
-    await page.click('#topoGroups');
-    check((await page.$$('#topo .site-node')).length === 0 && (await page.$$('#topo .site')).length === 3, 'unticking Show Groups restores individual nodes and halos');
+    check(await page.$eval('#topoGroupScale', el => el.value) === '0' && (await page.$$('#topo .site-node')).length === 4, 'Group size 0 is kept when returning to the tab');
+    await setGroupScale(1);
+    check((await page.$$('#topo .site-node')).length === 0 && (await page.$$('#topo .site')).length === 4, 'raising Group size from 0 restores individual nodes and halos');
 
     await page.select('#topoLayout', 'force');
-    check((await page.$$('#topo .site')).length === 0 && !(await page.$('#topoGroups')), 'force-directed mode draws no site halos and hides Show Groups');
+    const forceHalos = await siteHalos(page);
+    const fPos = await nodePositions(page);
+    const euRing = ['P1', 'P2'].map(m => dist(fPos[m], forceHalos['EU (2)']));
+    check(sameJson(Object.keys(forceHalos).sort(), ['EU (2)', 'SG (1)', 'US (2)', 'XX (1)']) && euRing.every(v => Math.abs(v - 40) < 0.5) && Boolean(await page.$('#topoGroupScale')),
+      `force-directed mode keeps the plot layout's site rings, moved as one, and offers Group size (${Object.keys(forceHalos).join(', ')}; EU radii ${euRing.map(v => v.toFixed(1))})`);
     await checkNoCsp(page);
     check(events.errors.length === 0, `no page errors ${events.errors.join(' | ')}`);
     await page.close();
@@ -1211,7 +1293,7 @@ try {
     check(sameJson(ghosts, ['129:D', '130:D', '131:D']), `nodes outside an algorithm are drawn as ghosts (${ghosts.join(', ')})`);
     const pillars = await page.$$eval('#topo .fa-pillar', ps => ps.map(p => p.dataset.name).sort().join(''));
     check(pillars === 'AAAABBBBCCCCD', `pillars join each member node's copies across panes; D only links the baseline to 128 (${pillars})`);
-    check(!(await page.$('#topoDirectional')) && !(await page.$('#topoGroups')) && Boolean(await page.$('#topoPaneGap')) && Boolean(await page.$('#topoCurve')),
+    check(!(await page.$('#topoDirectional')) && !(await page.$('#topoGroupScale')) && Boolean(await page.$('#topoPaneGap')) && Boolean(await page.$('#topoCurve')),
       '2D-only controls are hidden; Pane spacing and Curvature are shown');
 
     const nodeAt = (algo, n) => page.$eval(`#topo .fa-node[data-algo="${algo}"][data-name="${n}"]`, g => g.getAttribute('transform').match(/translate\(([-\d.e]+),([-\d.e]+)\)/).slice(1).map(Number));
@@ -1388,6 +1470,108 @@ try {
     await page.click('#topoL1');
     check(!(await page.$('#topo .fa-pane')) && (await page.$$('#topo .node')).length === 4, 'unticking 3D L1/L3 restores the 2D graph');
     await checkNoCsp(page);
+    check(events.errors.length === 0, `no page errors ${events.errors.join(' | ')}`);
+    await page.close();
+  }
+
+  // 7e. A geographic layout is offered when only some nodes have a location; otherwise the note says why not.
+  {
+    const { page, events } = await openPage(browser);
+    const err = await upload(page, await makePartialGeoDb());
+    check(!err, `partial geo fixture loads${err ? `: ${err}` : ''}`);
+    await page.click('[data-tab="topology"]');
+    const opts = await page.$$eval('#topoLayout option', os => os.map(o => o.value));
+    const note = await page.$eval('#topoNote', n => n.textContent);
+    const pos = await nodePositions(page);
+    check(sameJson(opts, ['geo', 'force']) && /longitude\/latitude \(2 of 3 nodes; 1 in rings at their site's location across 1 site\)\. 1 node without a longitude\/latitude is drawn in a ring per site \(1 site with no location\)/.test(note),
+      `Geographic is offered when one node has no location, which the force layout places (${opts.join(', ')}; ${note.slice(0, 140)})`);
+    check(pos.B[0] > pos.A[0] && pos.B[1] > pos.A[1] && pos.N.every(Number.isFinite), `located nodes keep their geography and N is placed (${JSON.stringify(pos)})`);
+    check(events.errors.length === 0, `no page errors ${events.errors.join(' | ')}`);
+    if (existsSync(samplePlan)) {
+      await upload(page, samplePlan);
+      await page.click('[data-tab="topology"]');
+      const sampleNote = await page.$eval('#topoNote', n => n.textContent);
+      check(/No geographic layout: none of the 9 nodes has a Longitude and Latitude, and the plan has no sites/.test(sampleNote), `a plan without coordinates explains why Geographic is missing (${sampleNote.slice(0, 160)})`);
+    }
+    await page.close();
+  }
+
+  // 7g. Geographic: a member far from its site is tethered outside its halo; 0, 0 counts as no location.
+  {
+    const { page, events } = await openPage(browser);
+    const err = await upload(page, await makeGeoOutlierDb());
+    check(!err, `geo outlier fixture loads${err ? `: ${err}` : ''}`);
+    await page.click('[data-tab="topology"]');
+    const pos = await nodePositions(page);
+    const halos = await siteHalos(page);
+    const tethers = await page.$$eval('#topo .site-tether', ls => ls.map(l => ['x1', 'y1', 'x2', 'y2'].map(a => Number(l.getAttribute(a)))));
+    const sa = halos['SA (2)'];
+    const sb = halos['SB (2)'];
+    const d = (p, c) => Math.hypot(p[0] - c.x, p[1] - c.y);
+    check(Math.abs(d(pos.A1, sa)) < 1e-6 && Math.abs(sa.r - 26) < 1e-6 && tethers.length === 2 && d(tethers[0], { x: pos.A2[0], y: pos.A2[1] }) < 1e-6
+      && Math.abs(d(tethers[0].slice(2), sa) - sa.r) < 1e-6,
+    `a member far from its site keeps its longitude/latitude outside the halo, tethered to it (${tethers.length} tethers)`);
+    check(Math.abs(d(pos.B1, sb) - 40) < 1e-6 && Math.abs(d(pos.Z, sb) - 40) < 1e-6, 'a node at 0, 0 counts as unlocated and rings its site');
+    const sc = halos['SC (1)'];
+    const zoomT = await page.$eval('#topo > g', g => g.getAttribute('transform'));
+    check(sc && Number.isFinite(sc.x) && Math.abs(sc.r - 26) < 1e-6 && !/NaN/.test(zoomT), `a site whose only member is far away keeps a small halo at its location, and Fit stays finite (${zoomT})`);
+    const note = await page.$eval('#topoNote', n => n.textContent);
+    check(/\(5 of 5 nodes; 3 in rings at their site's location across 3 sites; 2 outside their site's halo, being far from it\)/.test(note), `the note counts outliers (${note.slice(0, 150)})`);
+    const tip = await page.$eval('#topo .node[data-name="A2"] circle', el => {
+      el.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX: 10, clientY: 10 }));
+      return document.getElementById('topoTip').textContent.replace(/\s+/g, ' ').trim();
+    });
+    check(/Position: own longitude\/latitude, outside the halo of site SA, which is far away/.test(tip), `an outlier's tooltip explains its position (${tip})`);
+    check(events.errors.length === 0, `no page errors ${events.errors.join(' | ')}`);
+    await page.close();
+  }
+
+  // 7f. Nodes without X/Y whose site has no location form a rigid ring per site in plot and force-directed layouts.
+  {
+    const { page, events } = await openPage(browser);
+    const err = await upload(page, await makeFloatingSiteDb());
+    check(!err, `floating site fixture loads${err ? `: ${err}` : ''}`);
+    await page.click('[data-tab="topology"]');
+    const radii = async () => {
+      const pos = await nodePositions(page);
+      const halos = await siteHalos(page);
+      const s1 = halos['S1 (3)'];
+      return { pos, halos, r: ['A1', 'A2', 'A3'].map(m => Math.hypot(pos[m][0] - s1.x, pos[m][1] - s1.y)) };
+    };
+    const ring = (r, want) => r.every(v => Math.abs(v - want) < 0.5);
+    const first = await radii();
+    const { pos } = first;
+    let { halos, r } = first;
+    const note = await page.$eval('#topoNote', n => n.textContent);
+    const s2 = halos['S2 (2)'];
+    check(sameJson(Object.keys(halos).sort(), ['S1 (3)', 'S2 (2)']) && ring(r, 40) && s2.y > pos.C[1] && Math.abs(s2.x - pos.C[0] - 2 * (s2.y - pos.C[1])) < 1e-6
+      && Math.abs(pos.B1[0] - s2.x - 40) < 1e-6 && Math.abs(pos.B1[1] - s2.y) < 1e-6 && Math.abs(pos.B2[0] - s2.x + 40) < 1e-6,
+    `plot layout: S1 floats; S2 rings around B1's X/Y with B1 on its own side (${Object.keys(halos).join(', ')}; radii ${r.map(v => v.toFixed(1))})`);
+    check(/\(3 of 6 nodes; 2 in rings at their site's location across 1 site\)\. 3 nodes without X\/Y are drawn in a ring per site \(1 site with no location\), which the force layout moves as one\./.test(note), `plot note counts the floating rings (${note.slice(0, 190)})`);
+    const tip = await page.$eval('#topo .node[data-name="A1"] circle', el => {
+      el.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX: 10, clientY: 10 }));
+      return document.getElementById('topoTip').textContent.replace(/\s+/g, ' ').trim();
+    });
+    check(/Position: ring of site S1, which has no location; placed by the force layout/.test(tip), `the node tooltip says how it was placed (${tip})`);
+    await page.$eval('#topoGroupScale', el => { el.value = '2'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+    ({ r } = await radii());
+    check(ring(r, 80), `Group size 2× doubles a floating ring (${r.map(v => v.toFixed(1))})`);
+    const box = await (await page.$('#topo .node[data-name="A1"] circle')).boundingBox();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 120, box.y + 90, { steps: 8 });
+    await page.mouse.up();
+    await new Promise(res => setTimeout(res, 400));
+    const moved = await radii();
+    check(ring(moved.r, 80) && Math.hypot(moved.pos.A1[0] - pos.A1[0], moved.pos.A1[1] - pos.A1[1]) > 30, `dragging a member moves its ring as one (${moved.r.map(v => v.toFixed(1))})`);
+
+    await page.select('#topoLayout', 'force');
+    ({ halos, r } = await radii());
+    check(sameJson(Object.keys(halos).sort(), ['S1 (3)', 'S2 (2)']) && ring(r, 80), `force-directed layout rings the nodes without a plot position (${Object.keys(halos).join(', ')}; radii ${r.map(v => v.toFixed(1))})`);
+    await page.$eval('#topoGroupScale', el => { el.value = '0'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+    const grouped = Object.keys(await nodePositions(page)).sort();
+    check(sameJson(grouped, ['C', 'site:S1', 'site:S2']), `Group size 0 in force-directed draws one node per floating site (${grouped.join(', ')})`);
+    await page.$eval('#topoGroupScale', el => { el.value = '1'; el.dispatchEvent(new Event('input', { bubbles: true })); });
     check(events.errors.length === 0, `no page errors ${events.errors.join(' | ')}`);
     await page.close();
   }

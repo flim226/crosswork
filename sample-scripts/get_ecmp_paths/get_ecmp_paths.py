@@ -286,6 +286,9 @@ def display_paths(data: dict, source: str, destination: str, color: int):
             f"  Metric: {metric} │ Hops: {len(links)} │ "
             f"ECMP Width: {num_paths} │ Timestamp: {timestamp}"
         )
+        error = entry.get("errorMessage")
+        if error:
+            print(f"  Error: {error}")
         print()
 
         if links:
