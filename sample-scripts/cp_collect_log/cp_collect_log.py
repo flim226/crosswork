@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Download collector logs, databases, and record files from a Crosswork Planning collection. """
+"""Download collector logs, databases, and record files from a Crosswork Planning collection."""
 
 import argparse
 import getpass
